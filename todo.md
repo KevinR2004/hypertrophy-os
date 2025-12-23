@@ -51,6 +51,8 @@
 - [x] Image compression (max 1MB per photo) to optimize database size
 - [x] Privacy mode (blur) for photos - enabled by default for gym use
 - [x] Hover-to-reveal functionality for blurred photos
+- [x] Lazy loading (infinite pagination) - loads 5 records at a time
+- [x] Cursor-based pagination for optimal performance
 
 ## 🚀 Future Enhancements (Optional)
 

@@ -315,7 +315,7 @@ export const createProgressLog = async (log: InsertProgressLog) => {
 };
 
 // Función para obtener el historial de progreso del usuario
-export const getUserProgressLogs = async (userId: number) => {
+export const getUserProgressLogs = async (userId: number, limit: number = 5, offset: number = 0) => {
   const db = await getDb();
   if (!db) return [];
   
@@ -323,5 +323,7 @@ export const getUserProgressLogs = async (userId: number) => {
     .select()
     .from(progressLogs)
     .where(eq(progressLogs.userId, userId))
-    .orderBy(desc(progressLogs.date));
+    .orderBy(desc(progressLogs.date))
+    .limit(limit)
+    .offset(offset);
 };

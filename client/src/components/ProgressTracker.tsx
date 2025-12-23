@@ -22,18 +22,27 @@ export function ProgressTracker() {
   const [notes, setNotes] = useState("");
   
   // Estado de Privacidad (Blur)
-  const [isPrivate, setIsPrivate] = useState(true); // Por defecto borroso (Gimnasio safe)
+  const [isPrivate, setIsPrivate] = useState(true);
 
   // Estados para las fotos
   const [frontPhoto, setFrontPhoto] = useState<string | null>(null);
   const [backPhoto, setBackPhoto] = useState<string | null>(null);
   const [sidePhoto, setSidePhoto] = useState<string | null>(null);
-  const [isCompressing, setIsCompressing] = useState(false); // Para mostrar "Comprimiendo..."
+  const [isCompressing, setIsCompressing] = useState(false);
 
-  // 1. Conexión para LEER datos (tRPC Query)
-  const { data: logs, refetch } = trpc.progressLog.getHistory.useQuery();
+  // CAMBIO 1: Usamos useInfiniteQuery en lugar de useQuery
+  const { 
+    data, 
+    fetchNextPage, 
+    hasNextPage, 
+    isFetchingNextPage,
+  } = trpc.progressLog.getHistory.useInfiniteQuery(
+    { limit: 5 },
+    { getNextPageParam: (lastPage) => lastPage.nextCursor }
+  );
 
   // 2. Conexión para GUARDAR datos (tRPC Mutation)
+  const utils = trpc.useUtils();
   const mutation = trpc.progressLog.create.useMutation({
     onSuccess: () => {
       alert("¡Registro guardado! 📸");
@@ -46,7 +55,7 @@ export function ProgressTracker() {
       setFrontPhoto(null);
       setBackPhoto(null);
       setSidePhoto(null);
-      refetch(); // Recarga la lista automáticamente
+      utils.progressLog.getHistory.invalidate();
     },
     onError: (err) => {
       alert("Error: " + err.message);
@@ -61,7 +70,6 @@ export function ProgressTracker() {
     setIsCompressing(true);
 
     try {
-      // Opciones de compresión: Máximo 1MB, ancho max 1920px
       const options = {
         maxSizeMB: 1,
         maxWidthOrHeight: 1920,
@@ -277,77 +285,100 @@ export function ProgressTracker() {
       {/* LISTA DE HISTORIAL */}
       <div className="space-y-4">
         <h3 className="text-xl font-bold text-white">Historial Reciente</h3>
-        {logs && logs.length > 0 ? (
-          logs.map((log) => (
-            <div key={log.id} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg">
-              <div className="flex justify-between items-start mb-3">
-                <div>
-                  <div className="text-white font-bold text-lg">{log.weight} kg</div>
-                  <div className="text-zinc-500 text-sm">
-                    {new Date(log.date).toLocaleDateString()}
-                  </div>
-                  {(log.waist || log.chest || log.arms || log.legs) && (
-                    <div className="text-zinc-400 text-sm mt-2 space-y-1">
-                      {log.waist && <div>Cintura: {log.waist} cm</div>}
-                      {log.chest && <div>Pecho: {log.chest} cm</div>}
-                      {log.arms && <div>Brazos: {log.arms} cm</div>}
-                      {log.legs && <div>Piernas: {log.legs} cm</div>}
+        
+        {/* CAMBIO 2: Nueva forma de renderizar la lista paginada */}
+        {data?.pages && data.pages.length > 0 ? (
+          <>
+            {data.pages.map((page, pageIndex) => (
+              <div key={pageIndex} className="space-y-4">
+                {page.items.map((log) => (
+                  <div key={log.id} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <div className="text-white font-bold text-lg">{log.weight} kg</div>
+                        <div className="text-zinc-500 text-sm">
+                          {new Date(log.date).toLocaleDateString()}
+                        </div>
+                        {(log.waist || log.chest || log.arms || log.legs) && (
+                          <div className="text-zinc-400 text-sm mt-2 space-y-1">
+                            {log.waist && <div>Cintura: {log.waist} cm</div>}
+                            {log.chest && <div>Pecho: {log.chest} cm</div>}
+                            {log.arms && <div>Brazos: {log.arms} cm</div>}
+                            {log.legs && <div>Piernas: {log.legs} cm</div>}
+                          </div>
+                        )}
+                      </div>
+                      {log.notes && (
+                        <div className="text-zinc-400 text-sm italic max-w-[200px]">
+                          "{log.notes}"
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                {log.notes && (
-                  <div className="text-zinc-400 text-sm italic max-w-[200px]">
-                    "{log.notes}"
-                  </div>
-                )}
-              </div>
 
-              {/* Galería de Fotos con Modo Privacidad */}
-              {(log.frontPhoto || log.backPhoto || log.sidePhoto) && (
-                <div className="mt-3">
-                  <div 
-                    className={`flex gap-2 flex-wrap transition-all duration-300 ${
-                      isPrivate ? 'blur-lg hover:blur-none cursor-pointer' : ''
-                    }`}
-                  >
-                    {log.frontPhoto && (
-                      <div className="relative">
-                        <img 
-                          src={log.frontPhoto} 
-                          alt="Frente" 
-                          className="h-24 w-20 object-cover rounded border border-zinc-700"
-                        />
-                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Frente</span>
-                      </div>
-                    )}
-                    {log.backPhoto && (
-                      <div className="relative">
-                        <img 
-                          src={log.backPhoto} 
-                          alt="Espalda" 
-                          className="h-24 w-20 object-cover rounded border border-zinc-700"
-                        />
-                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Espalda</span>
-                      </div>
-                    )}
-                    {log.sidePhoto && (
-                      <div className="relative">
-                        <img 
-                          src={log.sidePhoto} 
-                          alt="Lateral" 
-                          className="h-24 w-20 object-cover rounded border border-zinc-700"
-                        />
-                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Lateral</span>
+                    {/* Galería de Fotos con Modo Privacidad */}
+                    {(log.frontPhoto || log.backPhoto || log.sidePhoto) && (
+                      <div className="mt-3">
+                        <div 
+                          className={`flex gap-2 flex-wrap transition-all duration-300 ${
+                            isPrivate ? 'blur-lg hover:blur-none cursor-pointer' : ''
+                          }`}
+                        >
+                          {log.frontPhoto && (
+                            <div className="relative">
+                              <img 
+                                src={log.frontPhoto} 
+                                alt="Frente" 
+                                className="h-24 w-20 object-cover rounded border border-zinc-700"
+                              />
+                              <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Frente</span>
+                            </div>
+                          )}
+                          {log.backPhoto && (
+                            <div className="relative">
+                              <img 
+                                src={log.backPhoto} 
+                                alt="Espalda" 
+                                className="h-24 w-20 object-cover rounded border border-zinc-700"
+                              />
+                              <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Espalda</span>
+                            </div>
+                          )}
+                          {log.sidePhoto && (
+                            <div className="relative">
+                              <img 
+                                src={log.sidePhoto} 
+                                alt="Lateral" 
+                                className="h-24 w-20 object-cover rounded border border-zinc-700"
+                              />
+                              <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Lateral</span>
+                            </div>
+                          )}
+                        </div>
+                        {isPrivate && (
+                          <p className="text-center text-xs text-zinc-600 mt-2">(Pasa el mouse para ver)</p>
+                        )}
                       </div>
                     )}
                   </div>
-                  {isPrivate && (
-                    <p className="text-center text-xs text-zinc-600 mt-2">(Pasa el mouse para ver)</p>
-                  )}
-                </div>
-              )}
-            </div>
-          ))
+                ))}
+              </div>
+            ))}
+
+            {/* Botón "Cargar Más" */}
+            {hasNextPage && (
+              <button
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="w-full py-3 bg-zinc-800 text-zinc-300 rounded hover:bg-zinc-700 transition text-sm font-medium"
+              >
+                {isFetchingNextPage ? "Cargando..." : "Ver registros anteriores"}
+              </button>
+            )}
+            
+            {!hasNextPage && data.pages[0]?.items.length !== 0 && (
+              <p className="text-center text-zinc-600 text-xs py-4">No hay más registros.</p>
+            )}
+          </>
         ) : (
           <p className="text-zinc-500 text-center">No hay registros aún. ¡Empieza hoy!</p>
         )}

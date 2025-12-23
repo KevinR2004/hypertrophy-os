@@ -181,11 +181,31 @@ export const appRouter = router({
         return { success: true };
       }),
 
-    // 2. Ruta para leer el historial
+    // 2. Ruta para leer el historial (con paginacion)
     getHistory: protectedProcedure
-      .query(async ({ ctx }) => {
+      .input(
+        z.object({
+          limit: z.number().min(1).max(20).default(5),
+          cursor: z.number().nullish(),
+        })
+      )
+      .query(async ({ ctx, input }) => {
         const { getUserProgressLogs } = await import("./db");
-        return await getUserProgressLogs(ctx.user.id);
+        const limit = input.limit;
+        const offset = input.cursor ?? 0;
+
+        const items = await getUserProgressLogs(ctx.user.id, limit, offset);
+
+        let nextCursor: typeof offset | undefined = undefined;
+        
+        if (items.length === limit) {
+          nextCursor = offset + limit;
+        }
+
+        return {
+          items,
+          nextCursor,
+        };
       }),
   }),
 });
