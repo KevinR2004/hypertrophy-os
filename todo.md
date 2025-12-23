@@ -48,6 +48,9 @@
 - [x] Photo upload functionality (front, back, side) with Base64 encoding
 - [x] Photo gallery in progress history
 - [x] Database schema with longtext fields for Base64 photos
+- [x] Image compression (max 1MB per photo) to optimize database size
+- [x] Privacy mode (blur) for photos - enabled by default for gym use
+- [x] Hover-to-reveal functionality for blurred photos
 
 ## 🚀 Future Enhancements (Optional)
 

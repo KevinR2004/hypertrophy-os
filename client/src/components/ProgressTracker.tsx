@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { trpc } from "../lib/trpc";
+import imageCompression from 'browser-image-compression';
+import { Eye, EyeOff } from "lucide-react";
 
 // Función auxiliar para convertir archivo a Base64
 const convertToBase64 = (file: File): Promise<string> => {
@@ -19,10 +21,14 @@ export function ProgressTracker() {
   const [legs, setLegs] = useState("");
   const [notes, setNotes] = useState("");
   
-  // Estados para las fotos (guardan el texto base64)
+  // Estado de Privacidad (Blur)
+  const [isPrivate, setIsPrivate] = useState(true); // Por defecto borroso (Gimnasio safe)
+
+  // Estados para las fotos
   const [frontPhoto, setFrontPhoto] = useState<string | null>(null);
   const [backPhoto, setBackPhoto] = useState<string | null>(null);
   const [sidePhoto, setSidePhoto] = useState<string | null>(null);
+  const [isCompressing, setIsCompressing] = useState(false); // Para mostrar "Comprimiendo..."
 
   // 1. Conexión para LEER datos (tRPC Query)
   const { data: logs, refetch } = trpc.progressLog.getHistory.useQuery();
@@ -47,16 +53,29 @@ export function ProgressTracker() {
     }
   });
 
-  // Manejador de subida de fotos
+  // NUEVA LÓGICA DE COMPRESIÓN
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>, setPhoto: (s: string) => void) => {
     const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const base64 = await convertToBase64(file);
-        setPhoto(base64);
-      } catch (error) {
-        alert("Error al procesar la foto");
-      }
+    if (!file) return;
+
+    setIsCompressing(true);
+
+    try {
+      // Opciones de compresión: Máximo 1MB, ancho max 1920px
+      const options = {
+        maxSizeMB: 1,
+        maxWidthOrHeight: 1920,
+        useWebWorker: true,
+      };
+
+      const compressedFile = await imageCompression(file, options);
+      const base64 = await convertToBase64(compressedFile);
+      setPhoto(base64);
+    } catch (error) {
+      console.error(error);
+      alert("Error al comprimir la imagen");
+    } finally {
+      setIsCompressing(false);
     }
   };
 
@@ -80,9 +99,30 @@ export function ProgressTracker() {
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-8">
       
+      {/* HEADER con Toggle de Privacidad */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-white">Mi Progreso</h2>
+        <button 
+          onClick={() => setIsPrivate(!isPrivate)}
+          className="flex items-center gap-2 text-sm bg-zinc-800 px-3 py-2 rounded-full text-zinc-300 hover:bg-zinc-700 transition"
+        >
+          {isPrivate ? (
+            <>
+              <EyeOff size={16} />
+              <span>Modo Discreto: ON</span>
+            </>
+          ) : (
+            <>
+              <Eye size={16} />
+              <span>Modo Discreto: OFF</span>
+            </>
+          )}
+        </button>
+      </div>
+
       {/* TARJETA DE REGISTRO */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-xl">
-        <h2 className="text-2xl font-bold text-white mb-6">Nuevo Check-in</h2>
+        <h3 className="text-lg font-bold text-white mb-4">Nuevo Check-in</h3>
         
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
@@ -144,7 +184,16 @@ export function ProgressTracker() {
 
           {/* SECCIÓN DE FOTOS */}
           <div className="bg-zinc-950 p-4 rounded-lg border border-zinc-800 space-y-4">
-            <p className="text-zinc-400 text-sm font-medium">📸 Fotos de Progreso (Opcional)</p>
+            <div className="flex justify-between items-center">
+              <p className="text-zinc-400 text-sm font-medium">📸 Fotos de Progreso (Opcional)</p>
+              {isCompressing && (
+                <span className="text-blue-400 text-xs animate-pulse flex items-center gap-1">
+                  <span className="inline-block w-2 h-2 bg-blue-400 rounded-full animate-bounce"></span>
+                  Comprimiendo...
+                </span>
+              )}
+            </div>
+            
             <div className="grid grid-cols-3 gap-4">
               {/* Foto Frontal */}
               <div>
@@ -154,6 +203,7 @@ export function ProgressTracker() {
                   accept="image/*" 
                   onChange={(e) => handlePhotoUpload(e, setFrontPhoto)}
                   className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                  disabled={isCompressing}
                 />
                 {frontPhoto && (
                   <img 
@@ -172,6 +222,7 @@ export function ProgressTracker() {
                   accept="image/*" 
                   onChange={(e) => handlePhotoUpload(e, setBackPhoto)}
                   className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                  disabled={isCompressing}
                 />
                 {backPhoto && (
                   <img 
@@ -190,6 +241,7 @@ export function ProgressTracker() {
                   accept="image/*" 
                   onChange={(e) => handlePhotoUpload(e, setSidePhoto)}
                   className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                  disabled={isCompressing}
                 />
                 {sidePhoto && (
                   <img 
@@ -214,10 +266,10 @@ export function ProgressTracker() {
 
           <button
             type="submit"
-            disabled={mutation.isPending}
+            disabled={mutation.isPending || isCompressing}
             className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded transition-colors disabled:opacity-50"
           >
-            {mutation.isPending ? "Guardando..." : "REGISTRAR PROGRESO"}
+            {isCompressing ? "Procesando imágenes..." : mutation.isPending ? "Guardando..." : "REGISTRAR PROGRESO"}
           </button>
         </form>
       </div>
@@ -250,38 +302,47 @@ export function ProgressTracker() {
                 )}
               </div>
 
-              {/* Galería de Fotos */}
+              {/* Galería de Fotos con Modo Privacidad */}
               {(log.frontPhoto || log.backPhoto || log.sidePhoto) && (
-                <div className="flex gap-2 mt-3 flex-wrap">
-                  {log.frontPhoto && (
-                    <div className="relative">
-                      <img 
-                        src={log.frontPhoto} 
-                        alt="Frente" 
-                        className="h-24 w-20 object-cover rounded border border-zinc-700"
-                      />
-                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Frente</span>
-                    </div>
-                  )}
-                  {log.backPhoto && (
-                    <div className="relative">
-                      <img 
-                        src={log.backPhoto} 
-                        alt="Espalda" 
-                        className="h-24 w-20 object-cover rounded border border-zinc-700"
-                      />
-                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Espalda</span>
-                    </div>
-                  )}
-                  {log.sidePhoto && (
-                    <div className="relative">
-                      <img 
-                        src={log.sidePhoto} 
-                        alt="Lateral" 
-                        className="h-24 w-20 object-cover rounded border border-zinc-700"
-                      />
-                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Lateral</span>
-                    </div>
+                <div className="mt-3">
+                  <div 
+                    className={`flex gap-2 flex-wrap transition-all duration-300 ${
+                      isPrivate ? 'blur-lg hover:blur-none cursor-pointer' : ''
+                    }`}
+                  >
+                    {log.frontPhoto && (
+                      <div className="relative">
+                        <img 
+                          src={log.frontPhoto} 
+                          alt="Frente" 
+                          className="h-24 w-20 object-cover rounded border border-zinc-700"
+                        />
+                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Frente</span>
+                      </div>
+                    )}
+                    {log.backPhoto && (
+                      <div className="relative">
+                        <img 
+                          src={log.backPhoto} 
+                          alt="Espalda" 
+                          className="h-24 w-20 object-cover rounded border border-zinc-700"
+                        />
+                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Espalda</span>
+                      </div>
+                    )}
+                    {log.sidePhoto && (
+                      <div className="relative">
+                        <img 
+                          src={log.sidePhoto} 
+                          alt="Lateral" 
+                          className="h-24 w-20 object-cover rounded border border-zinc-700"
+                        />
+                        <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Lateral</span>
+                      </div>
+                    )}
+                  </div>
+                  {isPrivate && (
+                    <p className="text-center text-xs text-zinc-600 mt-2">(Pasa el mouse para ver)</p>
                   )}
                 </div>
               )}
