@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { ArrowLeft, Play, Save, Zap } from "lucide-react";
+import { ArrowLeft, Play, Save, Zap, Shuffle } from "lucide-react";
 import { useLocation } from "wouter";
 import { SetCompletionCelebration } from "./SetCompletionCelebration";
 
@@ -20,6 +20,12 @@ interface ExerciseSet {
   rpe?: number;
   previousWeight?: number;
   previousReps?: number;
+}
+
+interface ExerciseAlternative {
+  exerciseId: number;
+  alternativeName: string;
+  isUsingAlternative: boolean;
 }
 
 export function WorkoutTracker() {
@@ -36,6 +42,7 @@ export function WorkoutTracker() {
     reps: number;
     previousWeight?: number;
   }>({ weight: 0, reps: 0 });
+  const [usingAlternatives, setUsingAlternatives] = useState<Record<number, boolean>>({});
 
   // Obtener días de entrenamiento
   const { data: workoutDays } = trpc.workout.getDays.useQuery();
@@ -258,13 +265,36 @@ export function WorkoutTracker() {
                   );
 
                   return (
-                    <Card key={exercise.id}>
+                    <Card key={exercise.id} className="cyber-card">
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div>
-                            <CardTitle className="text-lg">{exercise.name}</CardTitle>
+                            <CardTitle className="text-lg flex items-center gap-2">
+                              {usingAlternatives[exercise.id] && (exercise as any).alternativeName
+                                ? (exercise as any).alternativeName
+                                : exercise.name}
+                              {(exercise as any).alternativeName && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setUsingAlternatives(prev => ({
+                                    ...prev,
+                                    [exercise.id]: !prev[exercise.id]
+                                  }))}
+                                  className="text-neon-cyan hover:text-neon-green"
+                                  title={usingAlternatives[exercise.id] ? "Volver al original" : "Usar alternativa"}
+                                >
+                                  <Shuffle className="w-4 h-4" />
+                                </Button>
+                              )}
+                            </CardTitle>
                             <CardDescription>
                               {exercise.sets} series × {exercise.reps} reps
+                              {(exercise as any).alternativeName && !usingAlternatives[exercise.id] && (
+                                <span className="ml-2 text-neon-cyan text-xs">
+                                  💡 Alt: {(exercise as any).alternativeName}
+                                </span>
+                              )}
                             </CardDescription>
                           </div>
                           {firstSetLog && (

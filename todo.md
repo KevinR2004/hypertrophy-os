@@ -82,16 +82,28 @@
 
 ## 🚀 Future Enhancements (Optional)
 
-### FASE 2: Design & Branding
-- [ ] Fitness-focused color scheme
-- [ ] Dark/Light theme optimization
-- [ ] Micro-interactions
-- [ ] Gender-based UI personalization
+### FASE 2: Design & Branding (COMPLETADO)
+- [x] Tema Cyberpunk con paleta neón (#00ff88, #ff006e, #00d9ff)
+- [x] Tipografía: Space Grotesk + Inter + JetBrains Mono
+- [x] Efectos de glow, glassmorphism, gradientes
+- [x] Variables CSS personalizadas
+
+### Ejercicios Alternativos (COMPLETADO)
+- [x] Campo alternative_exercise_id en BD
+- [x] 22 pares de ejercicios con alternativas
+- [x] Botón Shuffle en WorkoutTracker
+- [x] Toggle entre ejercicio original y alternativa
+
+### Sistema de Notificaciones (COMPLETADO)
+- [x] Tabla notification_preferences en BD
+- [x] Endpoints tRPC para preferencias
+- [x] Lógica de verificación de recordatorios
+- [x] Soporte para workout, progress, supplement, achievement
 
 ### FASE 3: Onboarding & AI
 - [ ] User quiz for routine selection
 - [ ] Routine generator
-- [ ] Exercise substitution logic
+- [x] Exercise substitution logic (via alternative_exercise_id)
 - [ ] AI recommendations
 
 ### FASE 4: Gamification

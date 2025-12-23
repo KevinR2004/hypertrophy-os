@@ -47,6 +47,9 @@ export const exercises = mysqlTable("exercises", {
   rir: varchar("rir", { length: 20 }).notNull(), // e.g., "1-2"
   notes: text("notes"), // e.g., "Hacer primero. Descanso 90-120s."
   isSuperset: int("is_superset").default(0).notNull(), // 0 or 1 (boolean)
+  alternativeExerciseId: int("alternative_exercise_id"), // ID of alternative exercise
+  alternativeName: varchar("alternative_name", { length: 200 }), // Name of alternative
+  targetMuscle: varchar("target_muscle", { length: 100 }), // Target muscle group
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -161,3 +164,29 @@ export const progressLogs = mysqlTable("progress_logs", {
 
 export type ProgressLog = typeof progressLogs.$inferSelect;
 export type InsertProgressLog = typeof progressLogs.$inferInsert;
+
+
+/**
+ * Notification Preferences Table
+ * Stores user preferences for different notification types
+ */
+export const notificationPreferences = mysqlTable("notification_preferences", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  
+  // Notification Types
+  workoutReminder: int("workout_reminder").default(1).notNull(), // 0 = off, 1 = on
+  progressReminder: int("progress_reminder").default(1).notNull(),
+  supplementReminder: int("supplement_reminder").default(1).notNull(),
+  achievementNotification: int("achievement_notification").default(1).notNull(),
+  
+  // Preferred Time (in 24h format, e.g., "18:00")
+  workoutReminderTime: varchar("workout_reminder_time", { length: 5 }).default("18:00"),
+  progressReminderDay: mysqlEnum("progress_reminder_day", ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]).default("sunday"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+export type NotificationPreference = typeof notificationPreferences.$inferSelect;
+export type InsertNotificationPreference = typeof notificationPreferences.$inferInsert;

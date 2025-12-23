@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, sql, lt, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -443,4 +443,97 @@ export async function getCustomExercisesByDayId(customDayId: number) {
     .from(customExercises)
     .where(eq(customExercises.customWorkoutDayId, customDayId))
     .orderBy(customExercises.orderIndex);
+}
+
+
+// --- NOTIFICATION PREFERENCES FUNCTIONS ---
+
+// Get user notification preferences
+export async function getUserNotificationPreferences(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const result = await db
+    .select()
+    .from(notificationPreferences)
+    .where(eq(notificationPreferences.userId, userId))
+    .limit(1);
+  
+  return result[0] || null;
+}
+
+// Create or update notification preferences
+export async function upsertNotificationPreferences(
+  userId: number,
+  prefs: Partial<InsertNotificationPreference>
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const existing = await getUserNotificationPreferences(userId);
+  
+  if (existing) {
+    await db
+      .update(notificationPreferences)
+      .set(prefs)
+      .where(eq(notificationPreferences.userId, userId));
+  } else {
+    await db.insert(notificationPreferences).values({
+      userId,
+      ...prefs,
+    });
+  }
+}
+
+// Check if user should receive workout reminder
+export async function shouldSendWorkoutReminder(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  // Check if user has preferences and workout reminder enabled
+  const prefs = await getUserNotificationPreferences(userId);
+  if (!prefs || !prefs.workoutReminder) return false;
+  
+  // Check if user has already worked out today
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  const todaySessions = await db
+    .select()
+    .from(workoutSessions)
+    .where(
+      and(
+        eq(workoutSessions.userId, userId),
+        gte(workoutSessions.sessionDate, today)
+      )
+    )
+    .limit(1);
+  
+  return todaySessions.length === 0;
+}
+
+// Check if user should receive progress reminder
+export async function shouldSendProgressReminder(userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  
+  const prefs = await getUserNotificationPreferences(userId);
+  if (!prefs || !prefs.progressReminder) return false;
+  
+  // Check if user has logged progress in the last 7 days
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  
+  const recentLogs = await db
+    .select()
+    .from(progressLogs)
+    .where(
+      and(
+        eq(progressLogs.userId, userId),
+        gte(progressLogs.date, weekAgo)
+      )
+    )
+    .limit(1);
+  
+  return recentLogs.length === 0;
 }

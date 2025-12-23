@@ -246,6 +246,46 @@ export const appRouter = router({
         return { logs, stats };
       }),
   }),
+
+  // Notification Preferences Router
+  notifications: router({
+    // Get user notification preferences
+    getPreferences: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getUserNotificationPreferences } = await import("./db");
+        return await getUserNotificationPreferences(ctx.user.id);
+      }),
+
+    // Update notification preferences
+    updatePreferences: protectedProcedure
+      .input(z.object({
+        workoutReminder: z.number().min(0).max(1).optional(),
+        progressReminder: z.number().min(0).max(1).optional(),
+        supplementReminder: z.number().min(0).max(1).optional(),
+        achievementNotification: z.number().min(0).max(1).optional(),
+        workoutReminderTime: z.string().optional(),
+        progressReminderDay: z.enum(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { upsertNotificationPreferences } = await import("./db");
+        await upsertNotificationPreferences(ctx.user.id, input);
+        return { success: true };
+      }),
+
+    // Check if should send workout reminder
+    shouldSendWorkoutReminder: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { shouldSendWorkoutReminder } = await import("./db");
+        return await shouldSendWorkoutReminder(ctx.user.id);
+      }),
+
+    // Check if should send progress reminder
+    shouldSendProgressReminder: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { shouldSendProgressReminder } = await import("./db");
+        return await shouldSendProgressReminder(ctx.user.id);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
