@@ -218,6 +218,23 @@ export const appRouter = router({
         await deleteProgressLog(input.id, ctx.user.id);
         return { success: true };
       }),
+
+    // 4. Ruta para obtener dos registros para comparación
+    getForComparison: protectedProcedure
+      .input(z.object({ referenceDate: z.date() }))
+      .query(async ({ ctx, input }) => {
+        const { getProgressLogsForComparison } = await import("./db");
+        return await getProgressLogsForComparison(ctx.user.id, input.referenceDate);
+      }),
+
+    // 5. Ruta para obtener datos de análisis
+    getAnalytics: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getAllProgressLogsForAnalytics, calculateProgressStats } = await import("./db");
+        const logs = await getAllProgressLogsForAnalytics(ctx.user.id);
+        const stats = await calculateProgressStats(ctx.user.id);
+        return { logs, stats };
+      }),
   }),
 });
 

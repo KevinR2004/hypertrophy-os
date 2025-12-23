@@ -57,6 +57,11 @@
 - [x] Delete functionality with security validation (only own records)
 - [x] Confirmation dialog before deletion
 - [x] Real-time UI updates after delete
+- [x] Comparación Antes/Después with interactive slider (ReactCompareSlider)
+- [x] Dashboard Estadístico with weight trend charts (Recharts)
+- [x] Progress statistics (total records, weight change, average, min/max)
+- [x] Navigation buttons in Progress page header
+- [x] Backend functions for comparison and analytics
 
 ## 🚀 Future Enhancements (Optional)
 

@@ -1,4 +1,4 @@
-import { eq, desc, and, gte, lte, sql, lt } from "drizzle-orm";
+import { eq, desc, and, gte, lte, sql, lt, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -336,4 +336,86 @@ export const deleteProgressLog = async (logId: number, userId: number) => {
 
   await db.delete(progressLogs)
     .where(and(eq(progressLogs.id, logId), eq(progressLogs.userId, userId)));
+};
+
+// --- FEATURE 1: COMPARACIÓN ---
+// Obtener dos registros de progreso para comparación
+export const getProgressLogsForComparison = async (userId: number, referenceDate: Date) => {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const allLogs = await db
+    .select()
+    .from(progressLogs)
+    .where(eq(progressLogs.userId, userId))
+    .orderBy(desc(progressLogs.date));
+
+  if (allLogs.length === 0) return { current: null, previous: null };
+
+  // Encontrar el registro más cercano a la fecha de referencia
+  let currentLog = allLogs[0];
+  let currentDiff = Math.abs(new Date(allLogs[0].date).getTime() - referenceDate.getTime());
+
+  for (const log of allLogs) {
+    const diff = Math.abs(new Date(log.date).getTime() - referenceDate.getTime());
+    if (diff < currentDiff) {
+      currentDiff = diff;
+      currentLog = log;
+    }
+  }
+
+  // El registro anterior es el siguiente en la lista (porque están ordenados desc)
+  const currentIndex = allLogs.findIndex((log) => log.id === currentLog.id);
+  const previousLog = currentIndex < allLogs.length - 1 ? allLogs[currentIndex + 1] : null;
+
+  return { current: currentLog, previous: previousLog };
+};
+
+// --- FEATURE 2: ANALYTICS ---
+// Obtener todos los registros de progreso para análisis (orden ascendente)
+export const getAllProgressLogsForAnalytics = async (userId: number) => {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const logs = await db
+    .select()
+    .from(progressLogs)
+    .where(eq(progressLogs.userId, userId))
+    .orderBy(asc(progressLogs.date)); // Importante: Orden cronológico
+
+  return logs.map((log) => ({
+    date: new Date(log.date),
+    weight: parseFloat(log.weight),
+    waist: log.waist ? parseFloat(log.waist) : null,
+    chest: log.chest ? parseFloat(log.chest) : null,
+    arms: log.arms ? parseFloat(log.arms) : null,
+    legs: log.legs ? parseFloat(log.legs) : null,
+  }));
+};
+
+// Calcular estadísticas de progreso
+export const calculateProgressStats = async (userId: number) => {
+  const logs = await getAllProgressLogsForAnalytics(userId);
+
+  if (logs.length === 0) {
+    return {
+      totalRecords: 0,
+      weightChange: 0,
+      averageWeight: 0,
+      minWeight: 0,
+      maxWeight: 0,
+    };
+  }
+
+  const weights = logs.map((l) => l.weight);
+  const firstWeight = weights[0];
+  const lastWeight = weights[weights.length - 1];
+
+  return {
+    totalRecords: logs.length,
+    weightChange: lastWeight - firstWeight,
+    averageWeight: weights.reduce((a, b) => a + b, 0) / weights.length,
+    minWeight: Math.min(...weights),
+    maxWeight: Math.max(...weights),
+  };
 };

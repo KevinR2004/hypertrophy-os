@@ -10,6 +10,8 @@ import Progress from "./pages/Progress";
 import Supplements from "./pages/Supplements";
 import SupplementReminders from "./pages/SupplementReminders";
 import Meals from "./pages/Meals";
+import { ComparisonSlider } from "./components/ComparisonSlider";
+import { ProgressDashboard } from "./components/ProgressDashboard";
 
 
 function Router() {
@@ -20,7 +22,9 @@ function Router() {
       <Route path={"/progress"} component={Progress} />
       <Route path="/supplements" component={Supplements} />
       <Route path="/reminders" component={SupplementReminders} />
-      <Route path={"/meals"} component={Meals} />
+      <Route path="/meals" component={Meals} />
+      <Route path="/comparacion" component={ComparisonSlider} />
+      <Route path="/dashboard" component={ProgressDashboard} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

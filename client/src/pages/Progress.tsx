@@ -3,7 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { ArrowLeft, Calendar, TrendingUp, Dumbbell, Download, FileText } from "lucide-react";
+import { ArrowLeft, Calendar, TrendingUp, Dumbbell, Download, FileText, BarChart3, Layers } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { useState, useMemo } from "react";
@@ -163,7 +163,19 @@ export default function Progress() {
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
+              <Link href="/comparacion">
+                <Button variant="outline" className="gap-2">
+                  <Layers className="w-4 h-4" />
+                  Comparación
+                </Button>
+              </Link>
+              <Link href="/dashboard">
+                <Button variant="outline" className="gap-2">
+                  <BarChart3 className="w-4 h-4" />
+                  Dashboard
+                </Button>
+              </Link>
               <Button onClick={exportToCSV} variant="outline" className="gap-2">
                 <Download className="w-4 h-4" />
                 CSV
