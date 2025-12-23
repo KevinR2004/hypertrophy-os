@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { ArrowLeft, Play, Save, Zap } from "lucide-react";
 import { useLocation } from "wouter";
+import { SetCompletionCelebration } from "./SetCompletionCelebration";
 
 interface ExerciseSet {
   exerciseId: number;
@@ -29,6 +30,12 @@ export function WorkoutTracker() {
   const [startTime] = useState(new Date());
   const [sets, setSets] = useState<ExerciseSet[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [celebrationData, setCelebrationData] = useState<{
+    weight: number;
+    reps: number;
+    previousWeight?: number;
+  }>({ weight: 0, reps: 0 });
 
   // Obtener días de entrenamiento
   const { data: workoutDays } = trpc.workout.getDays.useQuery();
@@ -92,6 +99,19 @@ export function WorkoutTracker() {
   // Crear sesión
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
+
+  // Mostrar celebración cuando se completa un set
+  const handleShowCelebration = (setIndex: number) => {
+    const set = sets[setIndex];
+    if (set.weight && set.reps) {
+      setCelebrationData({
+        weight: set.weight,
+        reps: set.reps,
+        previousWeight: set.previousWeight,
+      });
+      setShowCelebration(true);
+    }
+  };
 
   const handleSaveSession = async () => {
     if (!selectedDayId || sets.length === 0) {
@@ -347,6 +367,16 @@ export function WorkoutTracker() {
           </div>
         </div>
       </main>
+
+      {/* Celebración de Set Completado */}
+      {showCelebration && (
+        <SetCompletionCelebration
+          weight={celebrationData.weight}
+          reps={celebrationData.reps}
+          previousWeight={celebrationData.previousWeight}
+          onClose={() => setShowCelebration(false)}
+        />
+      )}
     </div>
   );
 }
