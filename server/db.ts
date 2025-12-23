@@ -327,3 +327,13 @@ export const getUserProgressLogs = async (userId: number, limit: number = 5, off
     .limit(limit)
     .offset(offset);
 };
+
+// Función para borrar un registro de progreso
+// Validación de seguridad: Solo el propietario puede borrar su registro
+export const deleteProgressLog = async (logId: number, userId: number) => {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.delete(progressLogs)
+    .where(and(eq(progressLogs.id, logId), eq(progressLogs.userId, userId)));
+};

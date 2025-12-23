@@ -53,6 +53,10 @@
 - [x] Hover-to-reveal functionality for blurred photos
 - [x] Lazy loading (infinite pagination) - loads 5 records at a time
 - [x] Cursor-based pagination for optimal performance
+- [x] Date selector for retroactive progress logging (up to 2 years back)
+- [x] Delete functionality with security validation (only own records)
+- [x] Confirmation dialog before deletion
+- [x] Real-time UI updates after delete
 
 ## 🚀 Future Enhancements (Optional)
 

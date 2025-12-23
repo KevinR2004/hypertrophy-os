@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { trpc } from "../lib/trpc";
 import imageCompression from 'browser-image-compression';
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 
 // Función auxiliar para convertir archivo a Base64
 const convertToBase64 = (file: File): Promise<string> => {
@@ -13,6 +13,16 @@ const convertToBase64 = (file: File): Promise<string> => {
   });
 };
 
+// Función para obtener la fecha máxima (hoy)
+const getTodayString = () => new Date().toISOString().split('T')[0];
+
+// Función para obtener la fecha mínima (2 años atrás)
+const getTwoYearsAgoString = () => {
+  const twoYearsAgo = new Date();
+  twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+  return twoYearsAgo.toISOString().split('T')[0];
+};
+
 export function ProgressTracker() {
   const [weight, setWeight] = useState("");
   const [waist, setWaist] = useState("");
@@ -20,6 +30,7 @@ export function ProgressTracker() {
   const [arms, setArms] = useState("");
   const [legs, setLegs] = useState("");
   const [notes, setNotes] = useState("");
+  const [date, setDate] = useState(getTodayString());
   
   // Estado de Privacidad (Blur)
   const [isPrivate, setIsPrivate] = useState(true);
@@ -30,7 +41,7 @@ export function ProgressTracker() {
   const [sidePhoto, setSidePhoto] = useState<string | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);
 
-  // CAMBIO 1: Usamos useInfiniteQuery en lugar de useQuery
+  // useInfiniteQuery para historial
   const { 
     data, 
     fetchNextPage, 
@@ -41,7 +52,7 @@ export function ProgressTracker() {
     { getNextPageParam: (lastPage) => lastPage.nextCursor }
   );
 
-  // 2. Conexión para GUARDAR datos (tRPC Mutation)
+  // Conexión para GUARDAR datos
   const utils = trpc.useUtils();
   const mutation = trpc.progressLog.create.useMutation({
     onSuccess: () => {
@@ -52,6 +63,7 @@ export function ProgressTracker() {
       setArms("");
       setLegs("");
       setNotes("");
+      setDate(getTodayString());
       setFrontPhoto(null);
       setBackPhoto(null);
       setSidePhoto(null);
@@ -62,7 +74,23 @@ export function ProgressTracker() {
     }
   });
 
-  // NUEVA LÓGICA DE COMPRESIÓN
+  // Mutación para BORRAR
+  const deleteMutation = trpc.progressLog.delete.useMutation({
+    onSuccess: () => {
+      utils.progressLog.getHistory.invalidate();
+    },
+    onError: (err) => {
+      alert("Error al borrar: " + err.message);
+    }
+  });
+
+  const handleDelete = (id: number) => {
+    if (confirm("¿Estás seguro de que quieres borrar este registro?")) {
+      deleteMutation.mutate({ id });
+    }
+  };
+
+  // LÓGICA DE COMPRESIÓN
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>, setPhoto: (s: string) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -101,6 +129,7 @@ export function ProgressTracker() {
       frontPhoto: frontPhoto || undefined,
       backPhoto: backPhoto || undefined,
       sidePhoto: sidePhoto || undefined,
+      date: new Date(date),
     });
   };
 
@@ -133,6 +162,21 @@ export function ProgressTracker() {
         <h3 className="text-lg font-bold text-white mb-4">Nuevo Check-in</h3>
         
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* SELECTOR DE FECHA */}
+          <div>
+            <label className="block text-zinc-400 text-sm mb-1">📅 Fecha</label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              min={getTwoYearsAgoString()}
+              max={getTodayString()}
+              className="w-full bg-zinc-950 border border-zinc-700 text-white rounded p-3 focus:border-blue-500 outline-none [color-scheme:dark]"
+              required
+            />
+            <p className="text-xs text-zinc-500 mt-1">Puedes registrar progreso de hasta 2 años atrás</p>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-zinc-400 text-sm mb-1">Peso (kg)</label>
@@ -286,18 +330,32 @@ export function ProgressTracker() {
       <div className="space-y-4">
         <h3 className="text-xl font-bold text-white">Historial Reciente</h3>
         
-        {/* CAMBIO 2: Nueva forma de renderizar la lista paginada */}
         {data?.pages && data.pages.length > 0 ? (
           <>
             {data.pages.map((page, pageIndex) => (
               <div key={pageIndex} className="space-y-4">
                 {page.items.map((log) => (
-                  <div key={log.id} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg">
-                    <div className="flex justify-between items-start mb-3">
+                  <div key={log.id} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg relative">
+                    {/* Botón Borrar */}
+                    <button
+                      onClick={() => handleDelete(log.id)}
+                      disabled={deleteMutation.isPending}
+                      className="absolute top-4 right-4 text-zinc-600 hover:text-red-500 transition-colors p-2 disabled:opacity-50"
+                      title="Borrar registro"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+
+                    <div className="flex justify-between items-start mb-3 pr-10">
                       <div>
                         <div className="text-white font-bold text-lg">{log.weight} kg</div>
                         <div className="text-zinc-500 text-sm">
-                          {new Date(log.date).toLocaleDateString()}
+                          {new Date(log.date).toLocaleDateString('es-ES', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric' 
+                          })}
                         </div>
                         {(log.waist || log.chest || log.arms || log.legs) && (
                           <div className="text-zinc-400 text-sm mt-2 space-y-1">

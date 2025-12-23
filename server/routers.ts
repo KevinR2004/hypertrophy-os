@@ -151,7 +151,7 @@ export const appRouter = router({
   }),
 
   progressLog: router({
-    // 1. Ruta para guardar progreso
+    // 1. Ruta para guardar progreso (con selector de fecha)
     create: protectedProcedure
       .input(z.object({
         weight: z.number(),
@@ -163,6 +163,7 @@ export const appRouter = router({
         frontPhoto: z.string().optional(),
         backPhoto: z.string().optional(),
         sidePhoto: z.string().optional(),
+        date: z.date().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         const { createProgressLog } = await import("./db");
@@ -177,6 +178,7 @@ export const appRouter = router({
           frontPhoto: input.frontPhoto,
           backPhoto: input.backPhoto,
           sidePhoto: input.sidePhoto,
+          date: input.date ?? new Date(),
         });
         return { success: true };
       }),
@@ -206,6 +208,15 @@ export const appRouter = router({
           items,
           nextCursor,
         };
+      }),
+
+    // 3. Ruta para borrar un registro
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { deleteProgressLog } = await import("./db");
+        await deleteProgressLog(input.id, ctx.user.id);
+        return { success: true };
       }),
   }),
 });
