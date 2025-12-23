@@ -76,8 +76,38 @@ export const exerciseLogs = mysqlTable("exercise_logs", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+/**
+ * Custom routines for individual users
+ * Allows users to create personalized workout routines
+ */
+export const customWorkoutDays = mysqlTable("custom_workout_days", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  dayNumber: int("day_number").notNull(), // 1-5
+  dayName: varchar("day_name", { length: 100 }).notNull(),
+  focus: text("focus").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const customExercises = mysqlTable("custom_exercises", {
+  id: int("id").autoincrement().primaryKey(),
+  customWorkoutDayId: int("custom_workout_day_id").notNull(),
+  orderIndex: int("order_index").notNull(),
+  name: varchar("name", { length: 200 }).notNull(),
+  sets: int("sets").notNull(),
+  reps: varchar("reps", { length: 50 }).notNull(),
+  rir: varchar("rir", { length: 20 }).notNull(),
+  notes: text("notes"),
+  isSuperset: int("is_superset").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export type WorkoutDay = typeof workoutDays.$inferSelect;
 export type Exercise = typeof exercises.$inferSelect;
+export type CustomWorkoutDay = typeof customWorkoutDays.$inferSelect;
+export type CustomExercise = typeof customExercises.$inferSelect;
+export type InsertCustomWorkoutDay = typeof customWorkoutDays.$inferInsert;
+export type InsertCustomExercise = typeof customExercises.$inferInsert;
 export type WorkoutSession = typeof workoutSessions.$inferSelect;
 export type ExerciseLog = typeof exerciseLogs.$inferSelect;
 

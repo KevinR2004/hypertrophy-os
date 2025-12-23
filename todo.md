@@ -173,3 +173,13 @@
 - [ ] Crear página de selección entre plan de gym y plan de vacaciones
 - [ ] Adaptar recordatorios de suplementos para plan de vacaciones
 - [ ] Integrar plan de vacaciones en la navegación principal
+
+
+### Restaurar Rutina Personalizada del Usuario
+- [x] Crear tabla `customRoutines` en BD para rutinas personalizadas
+- [x] Insertar rutina personalizada del usuario (5 días: Push, Pull, Legs, Upper, Lower)
+- [x] Actualizar WorkoutPlan para mostrar rutina personalizada al inicio
+- [x] Agregar lógica de acceso (solo el usuario ve su rutina)
+- [x] Separar visualmente rutina personalizada de rutinas estándar
+- [x] Endpoints tRPC para obtener rutinas personalizadas
+- [x] Funciones de BD para consultar rutinas personalizadas

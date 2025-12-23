@@ -2,12 +2,13 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Dumbbell, TrendingUp, Calendar, Utensils, UtensilsCrossed } from "lucide-react";
+import { Dumbbell, TrendingUp, Calendar, Utensils, UtensilsCrossed, Star } from "lucide-react";
 
 export default function WorkoutPlan() {
   const { data: workoutDays, isLoading } = trpc.workout.getDays.useQuery();
+  const { data: customDays, isLoading: customLoading } = trpc.workout.getCustomDays.useQuery();
 
-  if (isLoading) {
+  if (isLoading || customLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
         <div className="text-center">
@@ -61,12 +62,61 @@ export default function WorkoutPlan() {
 
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
+        {/* Mi Rutina Personalizada Section */}
+        {customDays && customDays.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center gap-2 mb-4">
+              <Star className="w-6 h-6 text-yellow-500 fill-yellow-500" />
+              <h2 className="text-3xl font-bold text-slate-900 dark:text-white">
+                Mi Rutina Personalizada
+              </h2>
+            </div>
+            <p className="text-slate-600 dark:text-slate-400 mb-6">
+              Tu plan de entrenamiento personalizado optimizado para tus objetivos específicos.
+            </p>
+
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {customDays.map((day) => (
+                <Card
+                  key={day.id}
+                  className="group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 border-2 border-yellow-400 hover:border-yellow-500 bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20 dark:border-yellow-700"
+                >
+                  <CardHeader>
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="bg-gradient-to-br from-yellow-500 to-orange-500 text-white w-12 h-12 rounded-lg flex items-center justify-center font-bold text-lg shadow-lg">
+                        {day.dayNumber}
+                      </div>
+                      <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />
+                    </div>
+                    <CardTitle className="text-xl group-hover:text-yellow-600 transition-colors">
+                      {day.dayName}
+                    </CardTitle>
+                    <CardDescription className="text-sm">
+                      {day.focus}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Link href={`/workout/${day.id}`}>
+                      <Button className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 shadow-md">
+                        Ver Ejercicios
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            <hr className="my-12 border-slate-300 dark:border-slate-600" />
+          </div>
+        )}
+
+        {/* Rutinas Estándar Section */}
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-            Plan de Entrenamiento
+            Rutinas Estándar
           </h2>
           <p className="text-slate-600 dark:text-slate-400">
-            Rutina de hipertrofia de 5 días con superseries para maximizar el crecimiento muscular en 60-90 minutos.
+            Selecciona una de nuestras rutinas estándar para comenzar tu entrenamiento.
           </p>
         </div>
 

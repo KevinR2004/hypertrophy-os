@@ -29,6 +29,16 @@ export const appRouter = router({
         const { getExercisesByDayId } = await import("./db");
         return await getExercisesByDayId(input.dayId);
       }),
+    getCustomDays: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserCustomWorkoutDays } = await import("./db");
+      return await getUserCustomWorkoutDays(ctx.user.id);
+    }),
+    getCustomExercises: protectedProcedure
+      .input(z.object({ customDayId: z.number() }))
+      .query(async ({ input }) => {
+        const { getCustomExercisesByDayId } = await import("./db");
+        return await getCustomExercisesByDayId(input.customDayId);
+      }),
   }),
 
   progress: router({

@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, sql, lt, asc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -419,3 +419,28 @@ export const calculateProgressStats = async (userId: number) => {
     maxWeight: Math.max(...weights),
   };
 };
+
+
+// --- CUSTOM ROUTINES FUNCTIONS ---
+
+// Get custom workout days for a user
+export async function getUserCustomWorkoutDays(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db
+    .select()
+    .from(customWorkoutDays)
+    .where(eq(customWorkoutDays.userId, userId))
+    .orderBy(customWorkoutDays.dayNumber);
+}
+
+// Get custom exercises for a custom workout day
+export async function getCustomExercisesByDayId(customDayId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db
+    .select()
+    .from(customExercises)
+    .where(eq(customExercises.customWorkoutDayId, customDayId))
+    .orderBy(customExercises.orderIndex);
+}
