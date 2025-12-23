@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, longtext } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -121,10 +121,10 @@ export const progressLogs = mysqlTable("progress_logs", {
   arms: decimal("arms", { precision: 5, scale: 2 }),
   legs: decimal("legs", { precision: 5, scale: 2 }),
   
-  // Fotos (Guardamos la URL, no la imagen pesada)
-  frontPhoto: varchar("front_photo", { length: 500 }),
-  backPhoto: varchar("back_photo", { length: 500 }),
-  sidePhoto: varchar("side_photo", { length: 500 }),
+  // Fotos (Base64 - Guardamos la imagen completa codificada como texto)
+  frontPhoto: longtext("front_photo"),
+  backPhoto: longtext("back_photo"),
+  sidePhoto: longtext("side_photo"),
   
   notes: text("notes"),
 });

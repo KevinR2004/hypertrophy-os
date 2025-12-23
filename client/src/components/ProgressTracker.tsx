@@ -1,6 +1,16 @@
 import { useState } from "react";
 import { trpc } from "../lib/trpc";
 
+// Función auxiliar para convertir archivo a Base64
+const convertToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
+};
+
 export function ProgressTracker() {
   const [weight, setWeight] = useState("");
   const [waist, setWaist] = useState("");
@@ -8,6 +18,11 @@ export function ProgressTracker() {
   const [arms, setArms] = useState("");
   const [legs, setLegs] = useState("");
   const [notes, setNotes] = useState("");
+  
+  // Estados para las fotos (guardan el texto base64)
+  const [frontPhoto, setFrontPhoto] = useState<string | null>(null);
+  const [backPhoto, setBackPhoto] = useState<string | null>(null);
+  const [sidePhoto, setSidePhoto] = useState<string | null>(null);
 
   // 1. Conexión para LEER datos (tRPC Query)
   const { data: logs, refetch } = trpc.progressLog.getHistory.useQuery();
@@ -15,19 +30,35 @@ export function ProgressTracker() {
   // 2. Conexión para GUARDAR datos (tRPC Mutation)
   const mutation = trpc.progressLog.create.useMutation({
     onSuccess: () => {
-      alert("¡Registro guardado! 💪");
+      alert("¡Registro guardado! 📸");
       setWeight("");
       setWaist("");
       setChest("");
       setArms("");
       setLegs("");
       setNotes("");
+      setFrontPhoto(null);
+      setBackPhoto(null);
+      setSidePhoto(null);
       refetch(); // Recarga la lista automáticamente
     },
     onError: (err) => {
       alert("Error: " + err.message);
     }
   });
+
+  // Manejador de subida de fotos
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>, setPhoto: (s: string) => void) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const base64 = await convertToBase64(file);
+        setPhoto(base64);
+      } catch (error) {
+        alert("Error al procesar la foto");
+      }
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,6 +71,9 @@ export function ProgressTracker() {
       arms: arms ? parseFloat(arms) : undefined,
       legs: legs ? parseFloat(legs) : undefined,
       notes: notes,
+      frontPhoto: frontPhoto || undefined,
+      backPhoto: backPhoto || undefined,
+      sidePhoto: sidePhoto || undefined,
     });
   };
 
@@ -50,7 +84,7 @@ export function ProgressTracker() {
       <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-xl">
         <h2 className="text-2xl font-bold text-white mb-6">Nuevo Check-in</h2>
         
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-zinc-400 text-sm mb-1">Peso (kg)</label>
@@ -108,6 +142,66 @@ export function ProgressTracker() {
             </div>
           </div>
 
+          {/* SECCIÓN DE FOTOS */}
+          <div className="bg-zinc-950 p-4 rounded-lg border border-zinc-800 space-y-4">
+            <p className="text-zinc-400 text-sm font-medium">📸 Fotos de Progreso (Opcional)</p>
+            <div className="grid grid-cols-3 gap-4">
+              {/* Foto Frontal */}
+              <div>
+                <label className="block text-xs text-zinc-500 mb-2">Frente</label>
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  onChange={(e) => handlePhotoUpload(e, setFrontPhoto)}
+                  className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                />
+                {frontPhoto && (
+                  <img 
+                    src={frontPhoto} 
+                    alt="Frente" 
+                    className="mt-2 h-20 w-full object-cover rounded border border-zinc-700"
+                  />
+                )}
+              </div>
+
+              {/* Foto Espalda */}
+              <div>
+                <label className="block text-xs text-zinc-500 mb-2">Espalda</label>
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  onChange={(e) => handlePhotoUpload(e, setBackPhoto)}
+                  className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                />
+                {backPhoto && (
+                  <img 
+                    src={backPhoto} 
+                    alt="Espalda" 
+                    className="mt-2 h-20 w-full object-cover rounded border border-zinc-700"
+                  />
+                )}
+              </div>
+
+              {/* Foto Lateral */}
+              <div>
+                <label className="block text-xs text-zinc-500 mb-2">Lateral</label>
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  onChange={(e) => handlePhotoUpload(e, setSidePhoto)}
+                  className="text-xs text-zinc-400 file:mr-2 file:py-2 file:px-4 file:rounded-full file:bg-zinc-800 file:text-white file:border-0 hover:file:bg-zinc-700 cursor-pointer"
+                />
+                {sidePhoto && (
+                  <img 
+                    src={sidePhoto} 
+                    alt="Lateral" 
+                    className="mt-2 h-20 w-full object-cover rounded border border-zinc-700"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+
           <div>
             <label className="block text-zinc-400 text-sm mb-1">Notas</label>
             <textarea
@@ -134,7 +228,7 @@ export function ProgressTracker() {
         {logs && logs.length > 0 ? (
           logs.map((log) => (
             <div key={log.id} className="bg-zinc-900/50 border border-zinc-800 p-4 rounded-lg">
-              <div className="flex justify-between items-start">
+              <div className="flex justify-between items-start mb-3">
                 <div>
                   <div className="text-white font-bold text-lg">{log.weight} kg</div>
                   <div className="text-zinc-500 text-sm">
@@ -155,6 +249,42 @@ export function ProgressTracker() {
                   </div>
                 )}
               </div>
+
+              {/* Galería de Fotos */}
+              {(log.frontPhoto || log.backPhoto || log.sidePhoto) && (
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  {log.frontPhoto && (
+                    <div className="relative">
+                      <img 
+                        src={log.frontPhoto} 
+                        alt="Frente" 
+                        className="h-24 w-20 object-cover rounded border border-zinc-700"
+                      />
+                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Frente</span>
+                    </div>
+                  )}
+                  {log.backPhoto && (
+                    <div className="relative">
+                      <img 
+                        src={log.backPhoto} 
+                        alt="Espalda" 
+                        className="h-24 w-20 object-cover rounded border border-zinc-700"
+                      />
+                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Espalda</span>
+                    </div>
+                  )}
+                  {log.sidePhoto && (
+                    <div className="relative">
+                      <img 
+                        src={log.sidePhoto} 
+                        alt="Lateral" 
+                        className="h-24 w-20 object-cover rounded border border-zinc-700"
+                      />
+                      <span className="absolute bottom-1 left-1 bg-black/70 text-[10px] text-white px-1 rounded">Lateral</span>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           ))
         ) : (
