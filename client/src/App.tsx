@@ -1,4 +1,4 @@
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
@@ -12,6 +12,7 @@ import SupplementReminders from "./pages/SupplementReminders";
 import Meals from "./pages/Meals";
 import { ComparisonSlider } from "./components/ComparisonSlider";
 import { ProgressDashboard } from "./components/ProgressDashboard";
+import { WorkoutTracker } from "./components/WorkoutTracker";
 
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/meals" component={Meals} />
       <Route path="/comparacion" component={ComparisonSlider} />
       <Route path="/dashboard" component={ProgressDashboard} />
+      <Route path="/workout-tracker" component={WorkoutTracker} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

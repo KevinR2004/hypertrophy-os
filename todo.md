@@ -63,7 +63,34 @@
 - [x] Navigation buttons in Progress page header
 - [x] Backend functions for comparison and analytics
 
+### Workout Registration & Tracking (FASE 1)
+- [x] Seed data with 3 standard routines (PPL, Upper/Lower, Full Body)
+- [x] 10 workout days with 36 exercises
+- [x] WorkoutTracker component for session registration
+- [x] Exercise set tracking (weight, reps, RPE)
+- [x] Progressive overload suggestions
+- [x] Previous session history display
+- [x] Session notes tracking
+
 ## 🚀 Future Enhancements (Optional)
+
+### FASE 2: Design & Branding
+- [ ] Fitness-focused color scheme
+- [ ] Dark/Light theme optimization
+- [ ] Micro-interactions
+- [ ] Gender-based UI personalization
+
+### FASE 3: Onboarding & AI
+- [ ] User quiz for routine selection
+- [ ] Routine generator
+- [ ] Exercise substitution logic
+- [ ] AI recommendations
+
+### FASE 4: Gamification
+- [ ] Streak tracking
+- [ ] Achievement badges
+- [ ] Volume progression
+- [ ] Leaderboard
 
 ### Analytics & Insights
 - [ ] Weekly/monthly progress summary dashboard
