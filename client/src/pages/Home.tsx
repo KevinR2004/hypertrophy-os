@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { Streamdown } from 'streamdown';
+import { ProgressTracker } from "@/components/ProgressTracker";
 
 /**
  * All content in this page are only for example, replace with your own feature implementation
@@ -17,14 +18,13 @@ export default function Home() {
   // const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen bg-black py-10">
       <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
+        <h1 className="text-center text-4xl font-extrabold text-white mb-10 tracking-tighter">
+          HYPERTROPHY<span className="text-blue-500">TRACKER</span>
+        </h1>
+        
+        <ProgressTracker />
       </main>
     </div>
   );

@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, sql, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -303,3 +303,25 @@ export async function getSessionExerciseLogs(sessionId: number) {
 }
 
 
+
+// --- PROGRESS LOGS FUNCTIONS ---
+
+// Función para guardar un nuevo registro de progreso
+export const createProgressLog = async (log: InsertProgressLog) => {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return await db.insert(progressLogs).values(log);
+};
+
+// Función para obtener el historial de progreso del usuario
+export const getUserProgressLogs = async (userId: number) => {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db
+    .select()
+    .from(progressLogs)
+    .where(eq(progressLogs.userId, userId))
+    .orderBy(desc(progressLogs.date));
+};

@@ -149,6 +149,45 @@ export const appRouter = router({
         return { success: true };
       }),
   }),
+
+  progressLog: router({
+    // 1. Ruta para guardar progreso
+    create: protectedProcedure
+      .input(z.object({
+        weight: z.number(),
+        waist: z.number().optional(),
+        chest: z.number().optional(),
+        arms: z.number().optional(),
+        legs: z.number().optional(),
+        notes: z.string().optional(),
+        frontPhoto: z.string().optional(),
+        backPhoto: z.string().optional(),
+        sidePhoto: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { createProgressLog } = await import("./db");
+        await createProgressLog({
+          userId: ctx.user.id,
+          weight: input.weight.toString(),
+          waist: input.waist?.toString(),
+          chest: input.chest?.toString(),
+          arms: input.arms?.toString(),
+          legs: input.legs?.toString(),
+          notes: input.notes,
+          frontPhoto: input.frontPhoto,
+          backPhoto: input.backPhoto,
+          sidePhoto: input.sidePhoto,
+        });
+        return { success: true };
+      }),
+
+    // 2. Ruta para leer el historial
+    getHistory: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getUserProgressLogs } = await import("./db");
+        return await getUserProgressLogs(ctx.user.id);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
