@@ -298,6 +298,104 @@ export const appRouter = router({
         return await shouldSendProgressReminder(ctx.user.id);
       }),
   }),
+
+  // Supplements Router
+  supplements: router({
+    // Get all user supplements
+    getAll: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getUserSupplements } = await import("./db");
+        return await getUserSupplements(ctx.user.id);
+      }),
+
+    // Get supplements by trigger type (for modal or dashboard)
+    getByTrigger: protectedProcedure
+      .input(z.object({ trigger: z.enum(["workout_end", "daily_dashboard"]) }))
+      .query(async ({ ctx, input }) => {
+        const { getSupplementsByTrigger } = await import("./db");
+        return await getSupplementsByTrigger(ctx.user.id, input.trigger);
+      }),
+
+    // Update supplement stock (manual adjustment)
+    updateStock: protectedProcedure
+      .input(z.object({
+        supplementId: z.number(),
+        newCurrentUnits: z.number().min(0),
+      }))
+      .mutation(async ({ input }) => {
+        const { updateSupplementStock } = await import("./db");
+        const updated = await updateSupplementStock(input.supplementId, input.newCurrentUnits);
+        return { success: true, supplement: updated };
+      }),
+
+    // Log consumption (from modal checkout or manual)
+    logConsumption: protectedProcedure
+      .input(z.object({
+        supplementId: z.number(),
+        doseConsumed: z.number().min(0),
+        triggerType: z.enum(["workout_end", "daily_dashboard", "manual"]),
+        sessionId: z.number().optional(),
+        notes: z.string().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { logSupplementConsumption } = await import("./db");
+        const result = await logSupplementConsumption(
+          ctx.user.id,
+          input.supplementId,
+          input.doseConsumed,
+          input.triggerType,
+          input.sessionId,
+          input.notes
+        );
+        return { success: true, result };
+      }),
+
+    // Batch log consumption (for modal checkout with multiple supplements)
+    batchLogConsumption: protectedProcedure
+      .input(z.object({
+        items: z.array(z.object({
+          supplementId: z.number(),
+          doseConsumed: z.number().min(0),
+        })),
+        triggerType: z.enum(["workout_end", "daily_dashboard", "manual"]),
+        sessionId: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { logSupplementConsumption } = await import("./db");
+        const results = [];
+        for (const item of input.items) {
+          if (item.doseConsumed > 0) {
+            const result = await logSupplementConsumption(
+              ctx.user.id,
+              item.supplementId,
+              item.doseConsumed,
+              input.triggerType,
+              input.sessionId
+            );
+            results.push(result);
+          }
+        }
+        return { success: true, results };
+      }),
+
+    // Get consumption history
+    getHistory: protectedProcedure
+      .input(z.object({
+        supplementId: z.number().optional(),
+        limit: z.number().min(1).max(100).default(30),
+      }))
+      .query(async ({ ctx, input }) => {
+        const { getSupplementHistory } = await import("./db");
+        return await getSupplementHistory(ctx.user.id, input.supplementId, input.limit);
+      }),
+
+    // Get low stock alerts
+    getLowStock: protectedProcedure
+      .query(async ({ ctx }) => {
+        const { getLowStockSupplements } = await import("./db");
+        return await getLowStockSupplements(ctx.user.id);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

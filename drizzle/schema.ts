@@ -190,3 +190,59 @@ export const notificationPreferences = mysqlTable("notification_preferences", {
 
 export type NotificationPreference = typeof notificationPreferences.$inferSelect;
 export type InsertNotificationPreference = typeof notificationPreferences.$inferInsert;
+
+
+/**
+ * Supplements Inventory Table
+ * Stores user's supplement inventory with stock tracking
+ */
+export const supplements = mysqlTable("supplements", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  name: varchar("name", { length: 200 }).notNull(),
+  brand: varchar("brand", { length: 100 }),
+  category: mysqlEnum("category", ["Pre-Workout", "Post-Workout", "General Health", "Sleep", "Stimulant"]).notNull(),
+  
+  // Stock tracking
+  totalUnits: int("total_units").notNull(), // Total units when full (e.g., 100 scoops)
+  currentUnits: int("current_units").notNull(), // Current remaining units
+  unitType: varchar("unit_type", { length: 20 }).notNull(), // "scoops", "caps", "softgels"
+  
+  // Dosage configuration
+  defaultDose: decimal("default_dose", { precision: 4, scale: 2 }).notNull(), // Default dose per use (e.g., 2.5 scoops)
+  
+  // Trigger type: when to show this supplement
+  trigger: mysqlEnum("trigger", ["workout_end", "daily_dashboard"]).notNull(),
+  
+  // Alert threshold
+  lowStockAlert: int("low_stock_alert").notNull(), // Alert when currentUnits <= this value
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
+ * Supplement Consumption Logs Table
+ * Tracks when user consumed supplements and how much
+ */
+export const supplementLogs = mysqlTable("supplement_logs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  supplementId: int("supplement_id").notNull(),
+  sessionId: int("session_id"), // Optional: linked to workout session if triggered by workout_end
+  
+  // Consumption details
+  doseConsumed: decimal("dose_consumed", { precision: 4, scale: 2 }).notNull(), // Actual dose taken
+  consumedAt: timestamp("consumed_at").defaultNow().notNull(),
+  
+  // Context
+  triggerType: mysqlEnum("trigger_type", ["workout_end", "daily_dashboard", "manual"]).notNull(),
+  notes: text("notes"),
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type Supplement = typeof supplements.$inferSelect;
+export type InsertSupplement = typeof supplements.$inferInsert;
+export type SupplementLog = typeof supplementLogs.$inferSelect;
+export type InsertSupplementLog = typeof supplementLogs.$inferInsert;

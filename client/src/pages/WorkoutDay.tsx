@@ -12,6 +12,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 import { RestTimer } from "@/components/RestTimer";
+import { SupplementCheckoutModal } from "@/components/SupplementCheckoutModal";
 
 interface ExerciseLog {
   setNumber: number;
@@ -93,6 +94,7 @@ export default function WorkoutDay() {
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [hasPendingSync, setHasPendingSync] = useState(false);
+  const [showSupplementModal, setShowSupplementModal] = useState(false);
 
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
@@ -461,8 +463,14 @@ export default function WorkoutDay() {
       toast.success("¡Excelente! Completaste todos los ejercicios. ¡Buen trabajo!");
     }
 
+    // Show supplement checkout modal
+    setShowSupplementModal(true);
+  };
+
+  const handleSupplementCheckoutComplete = () => {
     setIsSessionActive(false);
     setSessionId(null);
+    setShowSupplementModal(false);
   };
 
   const useLastWeight = (exerciseId: number) => {
@@ -836,6 +844,14 @@ export default function WorkoutDay() {
 
       {/* Rest Timer */}
       {showTimer && <RestTimer onClose={() => setShowTimer(false)} />}
+
+      {/* Supplement Checkout Modal */}
+      <SupplementCheckoutModal
+        isOpen={showSupplementModal}
+        onClose={handleSupplementCheckoutComplete}
+        sessionId={sessionId || undefined}
+        onComplete={handleSupplementCheckoutComplete}
+      />
     </div>
   );
 }

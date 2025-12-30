@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, lt, asc, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference, supplements, supplementLogs, InsertSupplement, InsertSupplementLog } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -764,4 +764,158 @@ export async function getSessionByIdWithDetails(sessionId: number) {
     isCustom,
     exercises: exercisesWithLogs,
   };
+}
+
+
+// ==================== SUPPLEMENTS FUNCTIONS ====================
+
+// Get all supplements for a user
+export async function getUserSupplements(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select()
+    .from(supplements)
+    .where(eq(supplements.userId, userId))
+    .orderBy(supplements.category, supplements.name);
+
+  return result;
+}
+
+// Get supplements by trigger type (for modal or dashboard)
+export async function getSupplementsByTrigger(userId: number, trigger: "workout_end" | "daily_dashboard") {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db
+    .select()
+    .from(supplements)
+    .where(and(
+      eq(supplements.userId, userId),
+      eq(supplements.trigger, trigger)
+    ))
+    .orderBy(supplements.name);
+
+  return result;
+}
+
+// Update supplement stock (after consumption or manual adjustment)
+export async function updateSupplementStock(supplementId: number, newCurrentUnits: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  await db
+    .update(supplements)
+    .set({ currentUnits: newCurrentUnits })
+    .where(eq(supplements.id, supplementId));
+
+  // Return updated supplement
+  const updated = await db
+    .select()
+    .from(supplements)
+    .where(eq(supplements.id, supplementId))
+    .limit(1);
+
+  return updated[0] || null;
+}
+
+// Log supplement consumption and update stock
+export async function logSupplementConsumption(
+  userId: number,
+  supplementId: number,
+  doseConsumed: number,
+  triggerType: "workout_end" | "daily_dashboard" | "manual",
+  sessionId?: number,
+  notes?: string
+) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Get current supplement
+  const suppResult = await db
+    .select()
+    .from(supplements)
+    .where(eq(supplements.id, supplementId))
+    .limit(1);
+
+  if (suppResult.length === 0) return null;
+  const supp = suppResult[0];
+
+  // Calculate new stock
+  const newCurrentUnits = Math.max(0, supp.currentUnits - doseConsumed);
+
+  // Update stock
+  await db
+    .update(supplements)
+    .set({ currentUnits: newCurrentUnits })
+    .where(eq(supplements.id, supplementId));
+
+  // Log consumption
+  await db.insert(supplementLogs).values({
+    userId,
+    supplementId,
+    sessionId: sessionId || null,
+    doseConsumed: doseConsumed.toFixed(2),
+    triggerType,
+    notes: notes || null,
+  });
+
+  return {
+    supplementId,
+    previousStock: supp.currentUnits,
+    newStock: newCurrentUnits,
+    doseConsumed,
+  };
+}
+
+// Get supplement consumption history
+export async function getSupplementHistory(userId: number, supplementId?: number, limit: number = 30) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [eq(supplementLogs.userId, userId)];
+  if (supplementId) {
+    conditions.push(eq(supplementLogs.supplementId, supplementId));
+  }
+
+  const logs = await db
+    .select()
+    .from(supplementLogs)
+    .where(and(...conditions))
+    .orderBy(desc(supplementLogs.consumedAt))
+    .limit(limit);
+
+  // Enrich with supplement names
+  const enrichedLogs = await Promise.all(
+    logs.map(async (log) => {
+      const suppResult = await db
+        .select({ name: supplements.name, unitType: supplements.unitType })
+        .from(supplements)
+        .where(eq(supplements.id, log.supplementId))
+        .limit(1);
+
+      return {
+        ...log,
+        supplementName: suppResult[0]?.name || "Unknown",
+        unitType: suppResult[0]?.unitType || "units",
+      };
+    })
+  );
+
+  return enrichedLogs;
+}
+
+// Get low stock alerts
+export async function getLowStockSupplements(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const allSupps = await db
+    .select()
+    .from(supplements)
+    .where(eq(supplements.userId, userId));
+
+  // Filter supplements where currentUnits <= lowStockAlert
+  return allSupps.filter(supp => supp.currentUnits <= supp.lowStockAlert);
 }

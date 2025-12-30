@@ -291,3 +291,35 @@
 - [x] Vista de solo lectura (sin inputs editables, sin botón guardar)
 - [x] Mostrar: nombre del día, fecha, ejercicios con reps y peso realizados
 - [x] Estadísticas por ejercicio (total series, total reps, peso máx, volumen)
+
+
+## 🧪 MÓDULO SUPLEMENTOS (Versión Final) - COMPLETADO
+
+### Lógica de Interacción
+- [x] Modal de confirmación al finalizar entrenamiento ("¿Qué suplementos consumiste hoy?")
+- [x] Checkboxes activados por defecto según configuración
+- [x] Campo numérico para ajustar dosis antes de confirmar
+- [x] Resta a BD solo después de confirmar (no automática)
+
+### Backend
+- [x] Crear tabla `supplements` en schema.ts
+- [x] Crear tabla `supplement_logs` para historial de consumo
+- [x] Crear seed data con valores estimados del usuario
+- [x] Endpoints tRPC: getSupplements, logConsumption, updateStock, batchLogConsumption
+
+### Frontend
+- [x] Actualizar página Suplementos.tsx con inventario real
+- [x] Mostrar alertas de stock bajo (lowStockAlert)
+- [ ] Sección "Diarios" con check manual en Dashboard (pendiente)
+- [x] Modal de checkout al finalizar entrenamiento (SupplementCheckoutModal)
+- [x] Botón "Ajustar" (✏️) para editar cantidad manualmente en cada producto
+- [x] Barras de progreso con porcentaje de stock
+- [x] Categorías: Pre-Workout, Post-Workout, General Health, Sleep, Stimulant
+
+### Suplementos cargados
+- [x] L-Citrulline Malate 2:1 (Nutricost) - 2.5 scoops/dosis - 45/100 scoops
+- [x] Isopure Zero Carb Vainilla - 1 scoop/dosis - 20/44 scoops
+- [x] Creatina Monohidratada (MEG) - 1 scoop/dosis - 25/49 scoops
+- [x] Restore Cortisol Support (Sascha) - 4 caps/dosis - 60/120 caps
+- [x] Omega 3 Fish Oil (Windmill) - 3 softgels/dosis - 45/90 softgels
+- [x] Caffeine Caps 100mg (Gold) - opcional - 90/90 caps
