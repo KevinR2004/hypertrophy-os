@@ -1,4 +1,4 @@
-import { eq, desc, and, gte, lte, sql, lt, asc } from "drizzle-orm";
+import { eq, desc, and, gte, lte, lt, asc, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -554,4 +554,103 @@ export async function shouldSendProgressReminder(userId: number): Promise<boolea
     .limit(1);
   
   return recentLogs.length === 0;
+}
+
+
+// --- FIX: Get unique exercises that user has logged ---
+export async function getUniqueLoggedExercises(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Get all exercise IDs that this user has logged
+  const loggedExerciseIds = await db
+    .selectDistinct({ exerciseId: exerciseLogs.exerciseId })
+    .from(exerciseLogs)
+    .innerJoin(workoutSessions, eq(exerciseLogs.sessionId, workoutSessions.id))
+    .where(eq(workoutSessions.userId, userId));
+
+  if (loggedExerciseIds.length === 0) return [];
+
+  // Get exercise details from both standard and custom exercises
+  const exerciseIds = loggedExerciseIds.map(e => e.exerciseId);
+  
+  // Get from standard exercises
+  const standardExs = await db
+    .select({ id: exercises.id, name: exercises.name })
+    .from(exercises)
+    .where(inArray(exercises.id, exerciseIds));
+
+  // Get from custom exercises
+  const customExs = await db
+    .select({ id: customExercises.id, name: customExercises.name })
+    .from(customExercises)
+    .where(inArray(customExercises.id, exerciseIds));
+
+  // Combine and dedupe by name
+  const allExercises = [...standardExs, ...customExs];
+  const uniqueByName = new Map<string, { id: number; name: string }>();
+  allExercises.forEach(ex => {
+    if (!uniqueByName.has(ex.name)) {
+      uniqueByName.set(ex.name, ex);
+    }
+  });
+
+  return Array.from(uniqueByName.values()).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// --- FIX: Get user sessions with workout day details ---
+export async function getUserSessionsWithDetails(userId: number, limit = 20) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const sessions = await db
+    .select()
+    .from(workoutSessions)
+    .where(eq(workoutSessions.userId, userId))
+    .orderBy(desc(workoutSessions.sessionDate))
+    .limit(limit);
+
+  // Enrich with workout day details
+  const enrichedSessions = await Promise.all(
+    sessions.map(async (session) => {
+      // Try to find in standard workout days first
+      const standardDay = await db
+        .select()
+        .from(workoutDays)
+        .where(eq(workoutDays.id, session.workoutDayId))
+        .limit(1);
+
+      if (standardDay.length > 0) {
+        return {
+          ...session,
+          workoutDay: standardDay[0],
+          isCustom: false,
+        };
+      }
+
+      // Try custom workout days
+      const customDay = await db
+        .select()
+        .from(customWorkoutDays)
+        .where(eq(customWorkoutDays.id, session.workoutDayId))
+        .limit(1);
+
+      if (customDay.length > 0) {
+        return {
+          ...session,
+          workoutDay: customDay[0],
+          isCustom: true,
+        };
+      }
+
+      // Fallback if no day found
+      return {
+        ...session,
+        workoutDay: null,
+        isCustom: false,
+      };
+    })
+  );
+
+  return enrichedSessions;
 }

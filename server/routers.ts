@@ -79,8 +79,13 @@ export const appRouter = router({
       }),
 
     getSessions: protectedProcedure.query(async ({ ctx }) => {
-      const { getUserSessions } = await import("./db");
-      return await getUserSessions(ctx.user.id);
+      const { getUserSessionsWithDetails } = await import("./db");
+      return await getUserSessionsWithDetails(ctx.user.id);
+    }),
+
+    getUniqueExercises: protectedProcedure.query(async ({ ctx }) => {
+      const { getUniqueLoggedExercises } = await import("./db");
+      return await getUniqueLoggedExercises(ctx.user.id);
     }),
 
     getSessionLogs: protectedProcedure

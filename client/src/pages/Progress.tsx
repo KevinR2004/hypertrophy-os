@@ -18,10 +18,10 @@ export default function Progress() {
     enabled: isAuthenticated,
   });
   const { data: workoutDays } = trpc.workout.getDays.useQuery();
-  const { data: allExercises } = trpc.workout.getExercises.useQuery(
-    { dayId: 1 },
-    { enabled: !!workoutDays && workoutDays.length > 0 }
-  );
+  // FIX: Usar ejercicios únicos que el usuario ha registrado
+  const { data: uniqueExercises } = trpc.progress.getUniqueExercises.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
 
   const [selectedExerciseId, setSelectedExerciseId] = useState<number | null>(null);
 
@@ -208,7 +208,7 @@ export default function Progress() {
                     <SelectValue placeholder="Selecciona un ejercicio" />
                   </SelectTrigger>
                   <SelectContent>
-                    {allExercises?.map((exercise) => (
+                    {uniqueExercises?.map((exercise) => (
                       <SelectItem key={exercise.id} value={exercise.id.toString()}>
                         {exercise.name}
                       </SelectItem>
@@ -299,34 +299,42 @@ export default function Progress() {
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Historial de Sesiones</h2>
           {sessions && sessions.length > 0 ? (
             sessions.map((session) => {
-              const workoutDay = workoutDays?.find((day) => day.id === session.workoutDayId);
+              // FIX: Usar workoutDay que viene del backend (ya incluido en la sesión)
+              const dayName = session.workoutDay?.dayName || "Entrenamiento Personalizado";
+              const dayNumber = session.workoutDay?.dayNumber || 1;
+              const focus = session.workoutDay?.focus || "";
               return (
-                <Card key={session.id} className="hover:shadow-lg transition-all duration-200">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Calendar className="w-4 h-4 text-blue-600" />
-                          <span className="text-sm text-slate-600 dark:text-slate-400">
-                            {new Date(session.sessionDate).toLocaleDateString("es-ES", {
-                              weekday: "long",
-                              year: "numeric",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                          </span>
+                <Link key={session.id} href={`/session/${session.id}`}>
+                  <Card className="hover:shadow-lg transition-all duration-200 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Calendar className="w-4 h-4 text-blue-600" />
+                            <span className="text-sm text-slate-600 dark:text-slate-400">
+                              {new Date(session.sessionDate).toLocaleDateString("es-ES", {
+                                weekday: "long",
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                              })}
+                            </span>
+                          </div>
+                          <CardTitle className="text-lg">{dayName}</CardTitle>
+                          {focus && (
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{focus}</p>
+                          )}
+                          {session.notes && (
+                            <CardDescription className="mt-2">{session.notes}</CardDescription>
+                          )}
                         </div>
-                        <CardTitle className="text-lg">{workoutDay?.dayName || `Día ${session.workoutDayId}`}</CardTitle>
-                        {session.notes && (
-                          <CardDescription className="mt-2">{session.notes}</CardDescription>
-                        )}
+                        <div className="bg-gradient-to-br from-blue-600 to-purple-600 text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold shadow-lg">
+                          {dayNumber}
+                        </div>
                       </div>
-                      <div className="bg-gradient-to-br from-blue-600 to-purple-600 text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold shadow-lg">
-                        {workoutDay?.dayNumber || session.workoutDayId}
-                      </div>
-                    </div>
-                  </CardHeader>
-                </Card>
+                    </CardHeader>
+                  </Card>
+                </Link>
               );
             })
           ) : (

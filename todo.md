@@ -258,3 +258,20 @@
 - [x] Mejorar onChange con Number() y manejo de isNaN
 - [x] Agregar min="0" y step="0.5" para mejor UX
 - [x] Verificado: inputs funcionan y datos se guardan correctamente
+
+
+## 🐛 BUGS EN MI PROGRESO
+
+### Bug 1: Dropdown de Ejercicios Vacío
+- [x] El Combobox "Selecciona un ejercicio" no mostraba opciones
+- [x] La query no extraía nombres únicos de ejercicios
+- [x] Solución: Creada función getUniqueLoggedExercises() con DISTINCT + inArray
+
+### Bug 2: Títulos Mostrando ID en lugar de Nombre
+- [x] Las tarjetas mostraban "Día 30016" (ID interno)
+- [x] Ahora muestra el nombre del día (ej. "Push (Pectoral y HSPU)")
+- [x] Solución: Creada función getUserSessionsWithDetails() con datos del día
+
+### Bug 3: Tarjetas No Clickeables
+- [x] Las tarjetas del historial no tenían navegación
+- [x] Solución: Envueltas en Link hacia /session/{id}
