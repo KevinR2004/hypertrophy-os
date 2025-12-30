@@ -244,3 +244,17 @@
 - [x] Asegurar que los inputs de sets/reps/peso aparezcan para cada ejercicio
 - [x] Mantener el orden de ejercicios (orderIndex)
 - [x] Detectar automáticamente si es día estándar o personalizado
+
+
+## 🐛 BUG: Inputs Numéricos Bloqueados (Reps y Peso)
+
+### Problema Identificado
+- [x] Los campos de Reps y Peso (type="number") no permiten escritura
+- [x] El textarea de notas SÍ funciona correctamente
+- [x] Causa: Loop infinito en useEffect por referencia inestable de exercises
+
+### Solución Implementada
+- [x] Agregar useMemo para estabilizar referencia de exercises
+- [x] Mejorar onChange con Number() y manejo de isNaN
+- [x] Agregar min="0" y step="0.5" para mejor UX
+- [x] Verificado: inputs funcionan y datos se guardan correctamente

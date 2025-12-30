@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Dumbbell, Clock, Zap, Timer, Check, Save, ChevronDown, ChevronUp, History, Wifi, WifiOff, StickyNote } from "lucide-react";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -73,14 +73,17 @@ export default function WorkoutDay() {
   const currentCustomDay = customDays?.find((d) => d.id === dayId);
   const currentDay = currentStandardDay || currentCustomDay;
   
-  // Usar ejercicios personalizados si existen, sino estándar
-  const exercises = (customExercises && customExercises.length > 0) 
-    ? customExercises.map(ex => ({
+  // Usar ejercicios personalizados si existen, sino estándar (memoizado para evitar loop infinito)
+  const exercises = useMemo(() => {
+    if (customExercises && customExercises.length > 0) {
+      return customExercises.map(ex => ({
         ...ex,
         workoutDayId: ex.customWorkoutDayId,
         isSuperset: ex.isSuperset === 1,
-      }))
-    : standardExercises;
+      }));
+    }
+    return standardExercises;
+  }, [customExercises, standardExercises]);
   
   const isLoading = loadingStandard || loadingCustom;
 
@@ -730,11 +733,13 @@ export default function WorkoutDay() {
                               <Label className="text-xs text-slate-500">Reps</Label>
                               <Input
                                 type="number"
+                                min="0"
                                 placeholder="0"
-                                value={log.reps || ""}
-                                onChange={(e) =>
-                                  handleUpdateLog(exercise.id, setIndex, "reps", parseInt(e.target.value) || 0)
-                                }
+                                value={log.reps === 0 ? "" : log.reps}
+                                onChange={(e) => {
+                                  const val = e.target.value === "" ? 0 : Number(e.target.value);
+                                  handleUpdateLog(exercise.id, setIndex, "reps", isNaN(val) ? 0 : val);
+                                }}
                                 disabled={log.saved}
                                 className="h-9"
                               />
@@ -743,11 +748,14 @@ export default function WorkoutDay() {
                               <Label className="text-xs text-slate-500">Peso (kg)</Label>
                               <Input
                                 type="number"
+                                min="0"
+                                step="0.5"
                                 placeholder="0"
-                                value={log.weight || ""}
-                                onChange={(e) =>
-                                  handleUpdateLog(exercise.id, setIndex, "weight", parseInt(e.target.value) || 0)
-                                }
+                                value={log.weight === 0 ? "" : log.weight}
+                                onChange={(e) => {
+                                  const val = e.target.value === "" ? 0 : Number(e.target.value);
+                                  handleUpdateLog(exercise.id, setIndex, "weight", isNaN(val) ? 0 : val);
+                                }}
                                 disabled={log.saved}
                                 className="h-9"
                               />
