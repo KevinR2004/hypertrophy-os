@@ -226,3 +226,21 @@
 - [x] Compilación sin errores de TypeScript
 - [x] Servidor de desarrollo ejecutándose correctamente
 - [x] Datos en BD verificados (5 días con ejercicios)
+
+
+## 🐛 BUG CRÍTICO: Sesión Vacía al Comenzar Entrenamiento
+
+### Problema Identificado
+- [x] La página /workout/[id] muestra el encabezado pero NO los ejercicios
+- [x] El usuario no puede registrar sets/reps/peso porque no hay inputs
+- [x] Los ejercicios se ven en el Dashboard (Accordion) pero desaparecen al entrar
+
+### Causa Técnica
+- La página WorkoutDay no estaba cargando los ejercicios del día personalizado
+- Faltaba la relación entre customWorkoutDays y customExercises en el frontend
+
+### Solución Implementada
+- [x] Modificar WorkoutDay.tsx para cargar ejercicios de customExercises
+- [x] Asegurar que los inputs de sets/reps/peso aparezcan para cada ejercicio
+- [x] Mantener el orden de ejercicios (orderIndex)
+- [x] Detectar automáticamente si es día estándar o personalizado

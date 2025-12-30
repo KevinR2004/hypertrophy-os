@@ -49,13 +49,40 @@ export default function WorkoutDay() {
   const dayId = params?.dayId ? parseInt(params.dayId) : 0;
   const { user, isAuthenticated } = useAuth();
 
+  // Cargar días estándar y personalizados
   const { data: workoutDays } = trpc.workout.getDays.useQuery();
-  const { data: exercises, isLoading } = trpc.workout.getExercises.useQuery({ dayId });
+  const { data: customDays } = trpc.workout.getCustomDays.useQuery(undefined, {
+    enabled: isAuthenticated,
+  });
+  
+  // Cargar ejercicios estándar
+  const { data: standardExercises, isLoading: loadingStandard } = trpc.workout.getExercises.useQuery({ dayId });
+  
+  // Cargar ejercicios personalizados
+  const { data: customExercises, isLoading: loadingCustom } = trpc.workout.getCustomExercises.useQuery(
+    { customDayId: dayId },
+    { enabled: isAuthenticated }
+  );
+  
   const { data: lastWeights } = trpc.progress.getLastWeights.useQuery(undefined, {
     enabled: isAuthenticated,
   });
 
-  const currentDay = workoutDays?.find((d) => d.id === dayId);
+  // Determinar si es un día estándar o personalizado
+  const currentStandardDay = workoutDays?.find((d) => d.id === dayId);
+  const currentCustomDay = customDays?.find((d) => d.id === dayId);
+  const currentDay = currentStandardDay || currentCustomDay;
+  
+  // Usar ejercicios personalizados si existen, sino estándar
+  const exercises = (customExercises && customExercises.length > 0) 
+    ? customExercises.map(ex => ({
+        ...ex,
+        workoutDayId: ex.customWorkoutDayId,
+        isSuperset: ex.isSuperset === 1,
+      }))
+    : standardExercises;
+  
+  const isLoading = loadingStandard || loadingCustom;
 
   const [showTimer, setShowTimer] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
