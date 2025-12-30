@@ -423,15 +423,33 @@ export const calculateProgressStats = async (userId: number) => {
 
 // --- CUSTOM ROUTINES FUNCTIONS ---
 
-// Get custom workout days for a user
+// Get custom workout days for a user with their exercises
 export async function getUserCustomWorkoutDays(userId: number) {
   const db = await getDb();
   if (!db) return [];
-  return await db
+  
+  const days = await db
     .select()
     .from(customWorkoutDays)
     .where(eq(customWorkoutDays.userId, userId))
     .orderBy(customWorkoutDays.dayNumber);
+  
+  // Fetch exercises for each day
+  const daysWithExercises = await Promise.all(
+    days.map(async (day) => {
+      const dayExercises = await db
+        .select()
+        .from(customExercises)
+        .where(eq(customExercises.customWorkoutDayId, day.id))
+        .orderBy(customExercises.orderIndex);
+      return {
+        ...day,
+        exercises: dayExercises,
+      };
+    })
+  );
+  
+  return daysWithExercises;
 }
 
 // Get custom exercises for a custom workout day

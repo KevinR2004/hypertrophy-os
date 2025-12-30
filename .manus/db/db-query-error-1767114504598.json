@@ -1,0 +1,8 @@
+{
+  "query": "SELECT \n  cwd.id, \n  cwd.dayNumber, \n  cwd.dayName, \n  COUNT(ce.id) as exercise_count\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nGROUP BY cwd.id\nORDER BY cwd.dayNumber;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT \n  cwd.id, \n  cwd.dayNumber, \n  cwd.dayName, \n  COUNT(ce.id) as exercise_count\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nGROUP BY cwd.id\nORDER BY cwd.dayNumber;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1054 (42S22) at line 1: Unknown column 'cwd.dayNumber' in 'order clause'"
+  ]
+}

@@ -1,0 +1,574 @@
+{
+  "query": "SELECT \n  cwd.day_number,\n  cwd.day_name,\n  ce.order_index,\n  ce.name as exercise_name\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nWHERE cwd.user_id = 1\nORDER BY cwd.day_number, ce.order_index;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT \n  cwd.day_number,\n  cwd.day_name,\n  ce.order_index,\n  ce.name as exercise_name\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nWHERE cwd.user_id = 1\nORDER BY cwd.day_number, ce.order_index;",
+  "rows": [
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Planche o Planche"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Peso Muerto Convencional"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de L-Sit"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Sentadilla con Barra"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Front Lever o Front Lever"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Front Lever o Front Lever"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de L-Sit"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Peso Muerto Convencional"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Planche o Planche"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de L-Sit"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Sentadilla con Barra"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Sentadilla con Barra"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Front Lever o Front Lever"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Progresión de Tuck Planche o Planche"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "1",
+      "exercise_name": "Peso Muerto Convencional"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Plano con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Remo con Barra (Pendlay)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Inclinado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Zancadas con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Plano con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Plano con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Prensa de Piernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Zancadas con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Remo con Barra (Pendlay)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Remo con Barra (Pendlay)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Inclinado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Zancadas con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Press de Banca Inclinado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Prensa de Piernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "2",
+      "exercise_name": "Prensa de Piernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Remo con Mancuerna a una Mano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Remo con Mancuerna a una Mano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Extensión de Cuádriceps + Curl Femoral Sentado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Remo con Mancuerna a una Mano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Jalón al Pecho (Agarre Ancho)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Press Militar con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Curl Femoral Tumbado + Extensión de Cuádriceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Extensión de Cuádriceps + Curl Femoral Sentado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Jalón al Pecho (Agarre Ancho)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Press Militar con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Extensión de Cuádriceps + Curl Femoral Sentado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Curl Femoral Tumbado + Extensión de Cuádriceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Press Militar con Mancuernas"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "Jalón al Pecho (Agarre Ancho)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "3",
+      "exercise_name": "SS: Curl Femoral Tumbado + Extensión de Cuádriceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Press Inclinado en Máquina + Jalón al Pecho"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Hip Thrust (Empuje de Cadera)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Remo en Máquina + Face Pulls"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Hip Thrust (Empuje de Cadera)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Remo en Máquina + Face Pulls"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Peso Muerto Rumano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Press Inclinado en Máquina + Jalón al Pecho"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Hip Thrust (Empuje de Cadera)"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Aperturas en Polea + Elevaciones Laterales"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Press Inclinado en Máquina + Jalón al Pecho"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Peso Muerto Rumano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Remo en Máquina + Face Pulls"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Aperturas en Polea + Elevaciones Laterales"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "SS: Aperturas en Polea + Elevaciones Laterales"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "4",
+      "exercise_name": "Peso Muerto Rumano"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps con Barra Z + Curl Martillo"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Extensión de Tríceps en Polea + Press Francés"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos Sentado + Rueda Abdominal"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps con Barra Z + Curl Martillo"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Extensión de Tríceps en Polea + Press Francés"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos Sentado + Rueda Abdominal"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps con Barra Z + Curl Martillo"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos Sentado + Rueda Abdominal"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Extensión de Tríceps en Polea + Press Francés"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "5",
+      "exercise_name": "SS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Dominadas con Lastre"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Dominadas con Lastre"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Elevaciones Laterales en Polea"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Dominadas con Lastre"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "HSPU"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Elevaciones Laterales en Polea"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "HSPU"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "HSPU"
+    },
+    {
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "order_index": "6",
+      "exercise_name": "Elevaciones Laterales en Polea"
+    },
+    {
+      "day_number": "2",
+      "day_name": "Pull (Espalda y Dominadas)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "2",
+      "day_name": "Pull (Espalda y Dominadas)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "3",
+      "day_name": "Legs (Cuádriceps)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "3",
+      "day_name": "Legs (Cuádriceps)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "4",
+      "day_name": "Upper (Volumen)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "4",
+      "day_name": "Upper (Volumen)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "5",
+      "day_name": "Lower (Femorales)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    },
+    {
+      "day_number": "5",
+      "day_name": "Lower (Femorales)",
+      "order_index": "NULL",
+      "exercise_name": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "day_number\tday_name\torder_index\texercise_name\n1\tPush (Pectoral y HSPU)\tNULL\tNULL\n1\tPush (Pectoral y HSPU)\tNULL\tNULL\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Planche o Planche\n1\tPush (Pectoral y HSPU)\t1\tPeso Muerto Convencional\n1\tPush (Pectoral y HSPU)\t1\tProgresión de L-Sit\n1\tPush (Pectoral y HSPU)\t1\tSentadilla con Barra\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Front Lever o Front Lever\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Front Lever o Front Lever\n1\tPush (Pectoral y HSPU)\t1\tProgresión de L-Sit\n1\tPush (Pectoral y HSPU)\t1\tPeso Muerto Convencional\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Planche o Planche\n1\tPush (Pectoral y HSPU)\t1\tProgresión de L-Sit\n1\tPush (Pectoral y HSPU)\t1\tSentadilla con Barra\n1\tPush (Pectoral y HSPU)\t1\tSentadilla con Barra\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Front Lever o Front Lever\n1\tPush (Pectoral y HSPU)\t1\tProgresión de Tuck Planche o Planche\n1\tPush (Pectoral y HSPU)\t1\tPeso Muerto Convencional\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Plano con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tRemo con Barra (Pendlay)\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Inclinado\n1\tPush (Pectoral y HSPU)\t2\tZancadas con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Plano con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Plano con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tPrensa de Piernas\n1\tPush (Pectoral y HSPU)\t2\tZancadas con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tRemo con Barra (Pendlay)\n1\tPush (Pectoral y HSPU)\t2\tRemo con Barra (Pendlay)\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Inclinado\n1\tPush (Pectoral y HSPU)\t2\tZancadas con Mancuernas\n1\tPush (Pectoral y HSPU)\t2\tPress de Banca Inclinado\n1\tPush (Pectoral y HSPU)\t2\tPrensa de Piernas\n1\tPush (Pectoral y HSPU)\t2\tPrensa de Piernas\n1\tPush (Pectoral y HSPU)\t3\tRemo con Mancuerna a una Mano\n1\tPush (Pectoral y HSPU)\t3\tRemo con Mancuerna a una Mano\n1\tPush (Pectoral y HSPU)\t3\tSS: Extensión de Cuádriceps + Curl Femoral Sentado\n1\tPush (Pectoral y HSPU)\t3\tRemo con Mancuerna a una Mano\n1\tPush (Pectoral y HSPU)\t3\tJalón al Pecho (Agarre Ancho)\n1\tPush (Pectoral y HSPU)\t3\tPress Militar con Mancuernas\n1\tPush (Pectoral y HSPU)\t3\tSS: Curl Femoral Tumbado + Extensión de Cuádriceps\n1\tPush (Pectoral y HSPU)\t3\tSS: Extensión de Cuádriceps + Curl Femoral Sentado\n1\tPush (Pectoral y HSPU)\t3\tJalón al Pecho (Agarre Ancho)\n1\tPush (Pectoral y HSPU)\t3\tPress Militar con Mancuernas\n1\tPush (Pectoral y HSPU)\t3\tSS: Extensión de Cuádriceps + Curl Femoral Sentado\n1\tPush (Pectoral y HSPU)\t3\tSS: Curl Femoral Tumbado + Extensión de Cuádriceps\n1\tPush (Pectoral y HSPU)\t3\tPress Militar con Mancuernas\n1\tPush (Pectoral y HSPU)\t3\tJalón al Pecho (Agarre Ancho)\n1\tPush (Pectoral y HSPU)\t3\tSS: Curl Femoral Tumbado + Extensión de Cuádriceps\n1\tPush (Pectoral y HSPU)\t4\tSS: Press Inclinado en Máquina + Jalón al Pecho\n1\tPush (Pectoral y HSPU)\t4\tHip Thrust (Empuje de Cadera)\n1\tPush (Pectoral y HSPU)\t4\tSS: Remo en Máquina + Face Pulls\n1\tPush (Pectoral y HSPU)\t4\tHip Thrust (Empuje de Cadera)\n1\tPush (Pectoral y HSPU)\t4\tSS: Remo en Máquina + Face Pulls\n1\tPush (Pectoral y HSPU)\t4\tPeso Muerto Rumano\n1\tPush (Pectoral y HSPU)\t4\tSS: Press Inclinado en Máquina + Jalón al Pecho\n1\tPush (Pectoral y HSPU)\t4\tHip Thrust (Empuje de Cadera)\n1\tPush (Pectoral y HSPU)\t4\tSS: Aperturas en Polea + Elevaciones Laterales\n1\tPush (Pectoral y HSPU)\t4\tSS: Press Inclinado en Máquina + Jalón al Pecho\n1\tPush (Pectoral y HSPU)\t4\tPeso Muerto Rumano\n1\tPush (Pectoral y HSPU)\t4\tSS: Remo en Máquina + Face Pulls\n1\tPush (Pectoral y HSPU)\t4\tSS: Aperturas en Polea + Elevaciones Laterales\n1\tPush (Pectoral y HSPU)\t4\tSS: Aperturas en Polea + Elevaciones Laterales\n1\tPush (Pectoral y HSPU)\t4\tPeso Muerto Rumano\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps con Barra Z + Curl Martillo\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps\n1\tPush (Pectoral y HSPU)\t5\tSS: Extensión de Tríceps en Polea + Press Francés\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos Sentado + Rueda Abdominal\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps con Barra Z + Curl Martillo\n1\tPush (Pectoral y HSPU)\t5\tSS: Extensión de Tríceps en Polea + Press Francés\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos Sentado + Rueda Abdominal\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps con Barra Z + Curl Martillo\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos Sentado + Rueda Abdominal\n1\tPush (Pectoral y HSPU)\t5\tSS: Extensión de Tríceps en Polea + Press Francés\n1\tPush (Pectoral y HSPU)\t5\tSS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps\n1\tPush (Pectoral y HSPU)\t5\tSS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps\n1\tPush (Pectoral y HSPU)\t6\tDominadas con Lastre\n1\tPush (Pectoral y HSPU)\t6\tDominadas con Lastre\n1\tPush (Pectoral y HSPU)\t6\tElevaciones Laterales en Polea\n1\tPush (Pectoral y HSPU)\t6\tDominadas con Lastre\n1\tPush (Pectoral y HSPU)\t6\tHSPU\n1\tPush (Pectoral y HSPU)\t6\tElevaciones Laterales en Polea\n1\tPush (Pectoral y HSPU)\t6\tHSPU\n1\tPush (Pectoral y HSPU)\t6\tHSPU\n1\tPush (Pectoral y HSPU)\t6\tElevaciones Laterales en Polea\n2\tPull (Espalda y Dominadas)\tNULL\tNULL\n2\tPull (Espalda y Dominadas)\tNULL\tNULL\n3\tLegs (Cuádriceps)\tNULL\tNULL\n3\tLegs (Cuádriceps)\tNULL\tNULL\n4\tUpper (Volumen)\tNULL\tNULL\n4\tUpper (Volumen)\tNULL\tNULL\n5\tLower (Femorales)\tNULL\tNULL\n5\tLower (Femorales)\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 52
+}

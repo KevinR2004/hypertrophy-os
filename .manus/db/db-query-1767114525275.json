@@ -1,0 +1,76 @@
+{
+  "query": "SELECT \n  cwd.id, \n  cwd.day_number, \n  cwd.day_name, \n  COUNT(ce.id) as exercise_count\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nGROUP BY cwd.id\nORDER BY cwd.day_number;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT \n  cwd.id, \n  cwd.day_number, \n  cwd.day_name, \n  COUNT(ce.id) as exercise_count\nFROM custom_workout_days cwd\nLEFT JOIN custom_exercises ce ON cwd.id = ce.custom_workout_day_id\nGROUP BY cwd.id\nORDER BY cwd.day_number;",
+  "rows": [
+    {
+      "id": "2",
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "1",
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "exercise_count": "84"
+    },
+    {
+      "id": "30006",
+      "day_number": "1",
+      "day_name": "Push (Pectoral y HSPU)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "3",
+      "day_number": "2",
+      "day_name": "Pull (Espalda y Dominadas)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "30007",
+      "day_number": "2",
+      "day_name": "Pull (Espalda y Dominadas)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "30008",
+      "day_number": "3",
+      "day_name": "Legs (Cuádriceps)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "4",
+      "day_number": "3",
+      "day_name": "Legs (Cuádriceps)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "30009",
+      "day_number": "4",
+      "day_name": "Upper (Volumen)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "5",
+      "day_number": "4",
+      "day_name": "Upper (Volumen)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "30010",
+      "day_number": "5",
+      "day_name": "Lower (Femorales)",
+      "exercise_count": "0"
+    },
+    {
+      "id": "6",
+      "day_number": "5",
+      "day_name": "Lower (Femorales)",
+      "exercise_count": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tday_number\tday_name\texercise_count\n2\t1\tPush (Pectoral y HSPU)\t0\n1\t1\tPush (Pectoral y HSPU)\t84\n30006\t1\tPush (Pectoral y HSPU)\t0\n3\t2\tPull (Espalda y Dominadas)\t0\n30007\t2\tPull (Espalda y Dominadas)\t0\n30008\t3\tLegs (Cuádriceps)\t0\n4\t3\tLegs (Cuádriceps)\t0\n30009\t4\tUpper (Volumen)\t0\n5\t4\tUpper (Volumen)\t0\n30010\t5\tLower (Femorales)\t0\n6\t5\tLower (Femorales)\t0\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}
