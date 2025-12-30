@@ -654,3 +654,114 @@ export async function getUserSessionsWithDetails(userId: number, limit = 20) {
 
   return enrichedSessions;
 }
+
+
+// --- FIX: Get session by ID with full details (workout day + exercise logs) ---
+export async function getSessionByIdWithDetails(sessionId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Get the session
+  const sessionResult = await db
+    .select()
+    .from(workoutSessions)
+    .where(eq(workoutSessions.id, sessionId))
+    .limit(1);
+
+  if (sessionResult.length === 0) return null;
+  const session = sessionResult[0];
+
+  // Get workout day details (try standard first, then custom)
+  let workoutDay = null;
+  let isCustom = false;
+
+  const standardDay = await db
+    .select()
+    .from(workoutDays)
+    .where(eq(workoutDays.id, session.workoutDayId))
+    .limit(1);
+
+  if (standardDay.length > 0) {
+    workoutDay = standardDay[0];
+  } else {
+    const customDay = await db
+      .select()
+      .from(customWorkoutDays)
+      .where(eq(customWorkoutDays.id, session.workoutDayId))
+      .limit(1);
+    if (customDay.length > 0) {
+      workoutDay = customDay[0];
+      isCustom = true;
+    }
+  }
+
+  // Get all exercise logs for this session
+  const logs = await db
+    .select()
+    .from(exerciseLogs)
+    .where(eq(exerciseLogs.sessionId, sessionId))
+    .orderBy(exerciseLogs.exerciseId, exerciseLogs.setNumber);
+
+  // Group logs by exercise and get exercise details
+  const exerciseIds = Array.from(new Set(logs.map(log => log.exerciseId)));
+  
+  const exercisesWithLogs = await Promise.all(
+    exerciseIds.map(async (exerciseId) => {
+      // Try to find exercise in standard exercises first
+      let exercise = null;
+      
+      const standardEx = await db
+        .select()
+        .from(exercises)
+        .where(eq(exercises.id, exerciseId))
+        .limit(1);
+
+      if (standardEx.length > 0) {
+        exercise = standardEx[0];
+      } else {
+        // Try custom exercises
+        const customEx = await db
+          .select()
+          .from(customExercises)
+          .where(eq(customExercises.id, exerciseId))
+          .limit(1);
+        if (customEx.length > 0) {
+          exercise = customEx[0];
+        }
+      }
+
+      // Get all logs for this exercise
+      const exerciseLogs = logs.filter(log => log.exerciseId === exerciseId);
+
+      return {
+        id: exerciseId,
+        name: exercise?.name || `Ejercicio ${exerciseId}`,
+        sets: exercise?.sets || exerciseLogs.length,
+        reps: exercise?.reps || "N/A",
+        rir: exercise?.rir || "N/A",
+        notes: exercise?.notes || null,
+        logs: exerciseLogs.map(log => ({
+          setNumber: log.setNumber,
+          performedReps: log.reps,
+          performedWeight: log.weight,
+          rpe: log.rpe,
+        })),
+      };
+    })
+  );
+
+  return {
+    id: session.id,
+    sessionDate: session.sessionDate,
+    durationMinutes: session.durationMinutes,
+    notes: session.notes,
+    workoutDay: workoutDay ? {
+      id: workoutDay.id,
+      dayNumber: workoutDay.dayNumber,
+      dayName: workoutDay.dayName,
+      focus: workoutDay.focus,
+    } : null,
+    isCustom,
+    exercises: exercisesWithLogs,
+  };
+}

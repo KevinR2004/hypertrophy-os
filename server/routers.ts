@@ -88,6 +88,13 @@ export const appRouter = router({
       return await getUniqueLoggedExercises(ctx.user.id);
     }),
 
+    getSessionById: protectedProcedure
+      .input(z.object({ sessionId: z.number() }))
+      .query(async ({ input }) => {
+        const { getSessionByIdWithDetails } = await import("./db");
+        return await getSessionByIdWithDetails(input.sessionId);
+      }),
+
     getSessionLogs: protectedProcedure
       .input(z.object({ sessionId: z.number() }))
       .query(async ({ input }) => {

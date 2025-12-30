@@ -1,0 +1,30 @@
+{
+  "query": "SELECT DISTINCT el.session_id, COUNT(*) as logs_count \nFROM exercise_logs el \nGROUP BY el.session_id \nORDER BY logs_count DESC \nLIMIT 5;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT DISTINCT el.session_id, COUNT(*) as logs_count \nFROM exercise_logs el \nGROUP BY el.session_id \nORDER BY logs_count DESC \nLIMIT 5;",
+  "rows": [
+    {
+      "session_id": "450016",
+      "logs_count": "34"
+    },
+    {
+      "session_id": "1",
+      "logs_count": "6"
+    },
+    {
+      "session_id": "180001",
+      "logs_count": "3"
+    },
+    {
+      "session_id": "90003",
+      "logs_count": "3"
+    },
+    {
+      "session_id": "90004",
+      "logs_count": "3"
+    }
+  ],
+  "messages": [],
+  "stdout": "session_id\tlogs_count\n450016\t34\n1\t6\n180001\t3\n90003\t3\n90004\t3\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}

@@ -275,3 +275,19 @@
 ### Bug 3: Tarjetas No Clickeables
 - [x] Las tarjetas del historial no tenían navegación
 - [x] Solución: Envueltas en Link hacia /session/{id}
+
+
+## 🔧 NUEVA TAREA: Crear Página de Detalle de Sesión
+
+### Problema
+- [x] Al hacer clic en una sesión del historial, mostraba "Page Not Found"
+- [x] La ruta /session/[id] no existía en el código
+
+### Solución Implementada
+- [x] Crear endpoint tRPC: progress.getSessionById (incluir ejercicios realizados)
+- [x] Crear función DB: getSessionByIdWithDetails (sesión + logs + ejercicios)
+- [x] Crear página: client/src/pages/SessionDetail.tsx
+- [x] Registrar ruta en App.tsx: /session/:id
+- [x] Vista de solo lectura (sin inputs editables, sin botón guardar)
+- [x] Mostrar: nombre del día, fecha, ejercicios con reps y peso realizados
+- [x] Estadísticas por ejercicio (total series, total reps, peso máx, volumen)

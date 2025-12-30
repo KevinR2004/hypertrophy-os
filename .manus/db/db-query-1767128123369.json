@@ -1,0 +1,60 @@
+{
+  "query": "SELECT id, workout_day_id, session_date FROM workout_sessions ORDER BY id DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT id, workout_day_id, session_date FROM workout_sessions ORDER BY id DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "480001",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 20:40:20"
+    },
+    {
+      "id": "450016",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:23:45"
+    },
+    {
+      "id": "450015",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:18:32"
+    },
+    {
+      "id": "450014",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:16:46"
+    },
+    {
+      "id": "450013",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:15:22"
+    },
+    {
+      "id": "450012",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:06:52"
+    },
+    {
+      "id": "450011",
+      "workout_day_id": "30016",
+      "session_date": "2025-12-30 18:03:04"
+    },
+    {
+      "id": "450010",
+      "workout_day_id": "30020",
+      "session_date": "2025-12-30 18:02:05"
+    },
+    {
+      "id": "450009",
+      "workout_day_id": "30019",
+      "session_date": "2025-12-30 18:01:49"
+    },
+    {
+      "id": "450008",
+      "workout_day_id": "30018",
+      "session_date": "2025-12-30 18:01:31"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tworkout_day_id\tsession_date\n480001\t30016\t2025-12-30 20:40:20\n450016\t30016\t2025-12-30 18:23:45\n450015\t30016\t2025-12-30 18:18:32\n450014\t30016\t2025-12-30 18:16:46\n450013\t30016\t2025-12-30 18:15:22\n450012\t30016\t2025-12-30 18:06:52\n450011\t30016\t2025-12-30 18:03:04\n450010\t30020\t2025-12-30 18:02:05\n450009\t30019\t2025-12-30 18:01:49\n450008\t30018\t2025-12-30 18:01:31\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}
