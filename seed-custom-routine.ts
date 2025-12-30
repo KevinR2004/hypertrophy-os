@@ -1,12 +1,99 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 import { customWorkoutDays, customExercises } from "./drizzle/schema";
+import { eq, and } from "drizzle-orm";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 
 if (!DATABASE_URL) {
   throw new Error("DATABASE_URL is not set");
 }
+
+// Nueva estructura de datos correcta con campo order
+const workoutRoutine = [
+  // 🟢 DÍA 1: PUSH (Pecho, Hombro, Tríceps)
+  {
+    dayNumber: 1,
+    name: "Push (Pectoral y HSPU)",
+    focus: "Pectoral, Hombro, Tríceps",
+    color: "#00ff88",
+    exercises: [
+      { order: 1, name: "Progresión de Planche (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck Planche o Pica." },
+      { order: 2, name: "Press de Banca Inclinado", sets: 3, reps: "6-8", rir: "1-2", notes: "Énfasis pectoral superior. Controlar bajada." },
+      { order: 3, name: "Press de Banca Plano", sets: 3, reps: "8-10", rir: "2", notes: "Volumen pectoral medio." },
+      { order: 4, name: "Aperturas en Polea", sets: 3, reps: "12-15", rir: "1", notes: "Énfasis estiramiento." },
+      { order: 5, name: "Press Militar con Mancuernas", sets: 3, reps: "8-10", rir: "2", notes: "Hombro anterior y medio." },
+      { order: 6, name: "Elevaciones Laterales", sets: 4, reps: "12-15", rir: "1", notes: "Estética V-Taper." },
+      { order: 7, name: "Extensión Tríceps Polea", sets: 3, reps: "10-12", rir: "1", notes: "Cabeza larga tríceps." },
+      { order: 8, name: "Press Francés Barra Z", sets: 3, reps: "12-15", rir: "1", notes: "Tríceps general." }
+    ]
+  },
+  // 🔴 DÍA 2: PULL (Espalda, Bíceps)
+  {
+    dayNumber: 2,
+    name: "Pull (Espalda y Dominadas)",
+    focus: "Espalda, Bíceps, Trapecio",
+    color: "#ff006e",
+    exercises: [
+      { order: 1, name: "Progresión Front Lever (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck o Negativas." },
+      { order: 2, name: "Remo con Barra (Pendlay)", sets: 3, reps: "6-8", rir: "1-2", notes: "Torso paralelo al suelo." },
+      { order: 3, name: "Jalón al Pecho (Ancho)", sets: 3, reps: "8-10", rir: "2", notes: "Dorsal ancho (V-Taper)." },
+      { order: 4, name: "Remo en Máquina (Neutro)", sets: 3, reps: "10-12", rir: "1", notes: "Espalda media." },
+      { order: 5, name: "Face Pulls", sets: 3, reps: "15-20", rir: "1", notes: "Hombro posterior/salud." },
+      { order: 6, name: "Curl Bíceps Barra Z", sets: 3, reps: "8-10", rir: "1", notes: "Bíceps general." },
+      { order: 7, name: "Curl Martillo Mancuernas", sets: 3, reps: "10-12", rir: "1", notes: "Braquial (Grosor)." },
+      { order: 8, name: "Encogimientos (Trapecio)", sets: 3, reps: "15-20", rir: "1", notes: "Trapecio superior." }
+    ]
+  },
+  // 🔵 DÍA 3: LEGS (Cuádriceps)
+  {
+    dayNumber: 3,
+    name: "Legs (Cuádriceps)",
+    focus: "Cuádriceps, Femorales, Gemelos",
+    color: "#00d9ff",
+    exercises: [
+      { order: 1, name: "Sentadilla con Barra", sets: 3, reps: "6-8", rir: "1-2", notes: "Profundidad controlada." },
+      { order: 2, name: "Prensa de Piernas", sets: 3, reps: "10-12", rir: "1", notes: "Pies bajos (Cuádriceps)." },
+      { order: 3, name: "Extensión de Cuádriceps", sets: 3, reps: "15-20", rir: "0", notes: "Al fallo. Alto volumen." },
+      { order: 4, name: "Peso Muerto Rumano", sets: 3, reps: "8-10", rir: "1", notes: "Énfasis estiramiento femoral." },
+      { order: 5, name: "Curl Femoral Sentado", sets: 3, reps: "12-15", rir: "1", notes: "Femorales." },
+      { order: 6, name: "Elevación Gemelos Sentado", sets: 4, reps: "15-20", rir: "1", notes: "Sóleo." },
+      { order: 7, name: "Rueda Abdominal", sets: 3, reps: "10-15", rir: "1", notes: "Core." }
+    ]
+  },
+  // 🟣 DÍA 4: UPPER (Volumen)
+  {
+    dayNumber: 4,
+    name: "Upper (Volumen)",
+    focus: "Pectoral, Espalda, Hombro, Brazos",
+    color: "#b300ff",
+    exercises: [
+      { order: 1, name: "Progresión L-Sit (Habilidad)", sets: 3, reps: "10-15 seg", rir: "1-2", notes: "En paralelas o suelo." },
+      { order: 2, name: "Press Banca Mancuernas", sets: 3, reps: "8-10", rir: "1", notes: "Pectoral general." },
+      { order: 3, name: "Remo Mancuerna Una Mano", sets: 3, reps: "10-12", rir: "1", notes: "Dorsal." },
+      { order: 4, name: "Press Inclinado Máquina", sets: 3, reps: "10-12", rir: "1", notes: "Pectoral superior." },
+      { order: 5, name: "Jalón Pecho (Neutro)", sets: 3, reps: "12-15", rir: "1", notes: "Dorsal ancho." },
+      { order: 6, name: "Curl Predicador", sets: 3, reps: "10-12", rir: "1", notes: "Aislamiento bíceps." },
+      { order: 7, name: "Extensión Tríceps Overhead", sets: 3, reps: "12-15", rir: "1", notes: "Cabeza larga." }
+    ]
+  },
+  // 🟡 DÍA 5: LOWER (Femorales)
+  {
+    dayNumber: 5,
+    name: "Lower (Femorales)",
+    focus: "Femorales, Cuádriceps, Glúteos",
+    color: "#ffff00",
+    exercises: [
+      { order: 1, name: "Peso Muerto Convencional", sets: 3, reps: "5-8", rir: "1-2", notes: "Pesado. Femorales/Glúteo." },
+      { order: 2, name: "Zancadas con Mancuernas", sets: 3, reps: "10-12", rir: "1", notes: "Cuádriceps/Glúteo." },
+      { order: 3, name: "Curl Femoral Tumbado", sets: 3, reps: "12-15", rir: "1", notes: "Femorales." },
+      { order: 4, name: "Extensión de Cuádriceps", sets: 3, reps: "10-12", rir: "1", notes: "Bombeo." },
+      { order: 5, name: "Hip Thrust", sets: 3, reps: "15-20", rir: "1", notes: "Glúteos." },
+      { order: 6, name: "Elevación Gemelos De Pie", sets: 4, reps: "15-20", rir: "1", notes: "Gastrocnemio." },
+      { order: 7, name: "Elevación Piernas Colgado", sets: 3, reps: "15-20", rir: "1", notes: "Core." }
+    ]
+  }
+];
 
 async function seedCustomRoutine() {
   const connection = await mysql.createConnection(DATABASE_URL);
@@ -15,360 +102,67 @@ async function seedCustomRoutine() {
   // User ID for testing (adjust as needed - this should be your user ID)
   const userId = 1;
 
-  console.log("🌱 Seeding custom routine for user...");
+  console.log("🌱 Seeding custom routine with new structure...");
+  console.log(`📊 Total days: ${workoutRoutine.length}`);
 
-  // Día 1: Push (Pectoral y HSPU)
-  const day1Result = await db.insert(customWorkoutDays).values({
-    userId,
-    dayNumber: 1,
-    dayName: "Push (Pectoral y HSPU)",
-    focus: "Pectoral, Hombro, Tríceps",
-  });
+  for (const day of workoutRoutine) {
+    console.log(`\n📅 Inserting Day ${day.dayNumber}: ${day.name}`);
+    
+    // Insert the workout day
+    await db.insert(customWorkoutDays).values({
+      userId,
+      dayNumber: day.dayNumber,
+      dayName: day.name,
+      focus: day.focus,
+    });
 
-  // Get the inserted ID from the result
-  const day1Rows = await db.select().from(customWorkoutDays).where((t) => t.userId === userId && t.dayNumber === 1).limit(1);
-  const day1Id = day1Rows[0]?.id;
+    // Get the inserted day ID using proper drizzle query
+    const dayRows = await db
+      .select()
+      .from(customWorkoutDays)
+      .where(
+        and(
+          eq(customWorkoutDays.userId, userId),
+          eq(customWorkoutDays.dayNumber, day.dayNumber)
+        )
+      )
+      .limit(1);
+    
+    const dayId = dayRows[0]?.id;
 
-  await db.insert(customExercises).values([
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 1,
-      name: "Progresión de Tuck Planche o Planche",
-      sets: 3,
-      reps: "5-10 seg",
-      rir: "1-2",
-      notes: "Hacer primero. Pica con pies elevados. (10 min)",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 2,
-      name: "Press de Banca Inclinado",
-      sets: 3,
-      reps: "6-8",
-      rir: "1-2",
-      notes: "Énfasis en el pectoral superior. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 3,
-      name: "Press Militar con Mancuernas",
-      sets: 3,
-      reps: "8-10",
-      rir: "2",
-      notes: "Hombro anterior y medio. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 4,
-      name: "SS: Aperturas en Polea + Elevaciones Laterales",
-      sets: 3,
-      reps: "12-15",
-      rir: "1",
-      notes: "SS: Pectoral y Hombro Medio (V-Taper). Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 5,
-      name: "SS: Extensión de Tríceps en Polea + Press Francés",
-      sets: 3,
-      reps: "10-12",
-      rir: "1",
-      notes: "SS: Tríceps. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day1Id,
-      orderIndex: 6,
-      name: "HSPU",
-      sets: 3,
-      reps: "5-8",
-      rir: "1-2",
-      notes: "HSPU (Pica con pies elevados o Progresión asistida). Descanso 60s.",
-      isSuperset: 0,
-    },
-  ]);
+    if (!dayId) {
+      console.error(`❌ Failed to get ID for Day ${day.dayNumber}`);
+      continue;
+    }
 
-  // Día 2: Pull (Espalda y Dominadas)
-  await db.insert(customWorkoutDays).values({
-    userId,
-    dayNumber: 2,
-    dayName: "Pull (Espalda y Dominadas)",
-    focus: "Espalda, Bíceps, Trapecio",
-  });
+    console.log(`   Day ID: ${dayId}`);
+    console.log(`   Exercises: ${day.exercises.length}`);
 
-  const day2Rows = await db.select().from(customWorkoutDays).where((t) => t.userId === userId && t.dayNumber === 2).limit(1);
-  const day2Id = day2Rows[0]?.id;
+    // Insert exercises for this day
+    for (const exercise of day.exercises) {
+      await db.insert(customExercises).values({
+        customWorkoutDayId: dayId,
+        orderIndex: exercise.order,
+        name: exercise.name,
+        sets: exercise.sets,
+        reps: exercise.reps,
+        rir: exercise.rir,
+        notes: exercise.notes,
+        isSuperset: 0,
+      });
+      console.log(`   ✓ ${exercise.order}. ${exercise.name}`);
+    }
+  }
 
-  await db.insert(customExercises).values([
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 1,
-      name: "Progresión de Tuck Front Lever o Front Lever",
-      sets: 3,
-      reps: "5-10 seg",
-      rir: "1-2",
-      notes: "Hacer primero. Negativas. (10 min)",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 2,
-      name: "Remo con Barra (Pendlay)",
-      sets: 3,
-      reps: "6-8",
-      rir: "1-2",
-      notes: "Espalda media y grosor. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 3,
-      name: "Jalón al Pecho (Agarre Ancho)",
-      sets: 3,
-      reps: "8-10",
-      rir: "2",
-      notes: "Énfasis en el dorsal ancho (V-Taper). Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 4,
-      name: "SS: Remo en Máquina + Face Pulls",
-      sets: 3,
-      reps: "10-12",
-      rir: "1",
-      notes: "SS: Espalda media y Hombro Posterior. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 5,
-      name: "SS: Curl de Bíceps con Barra Z + Curl Martillo",
-      sets: 3,
-      reps: "8-12",
-      rir: "1",
-      notes: "SS: Bíceps y Braquial. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day2Id,
-      orderIndex: 6,
-      name: "Dominadas con Lastre",
-      sets: 3,
-      reps: "5-8",
-      rir: "1-2",
-      notes: "Dominadas (Progresión de fuerza). Descanso 60s.",
-      isSuperset: 0,
-    },
-  ]);
+  console.log("\n✅ Custom routine seeded successfully!");
+  
+  // Verify the data
+  const totalDays = await db.select().from(customWorkoutDays);
+  const totalExercises = await db.select().from(customExercises);
+  console.log(`\n📊 Summary:`);
+  console.log(`   Total Days: ${totalDays.length}`);
+  console.log(`   Total Exercises: ${totalExercises.length}`);
 
-  // Día 3: Legs (Cuádriceps)
-  await db.insert(customWorkoutDays).values({
-    userId,
-    dayNumber: 3,
-    dayName: "Legs (Cuádriceps)",
-    focus: "Cuádriceps, Femorales, Gemelos",
-  });
-
-  const day3Rows = await db.select().from(customWorkoutDays).where((t) => t.userId === userId && t.dayNumber === 3).limit(1);
-  const day3Id = day3Rows[0]?.id;
-
-  await db.insert(customExercises).values([
-    {
-      customWorkoutDayId: day3Id,
-      orderIndex: 1,
-      name: "Sentadilla con Barra",
-      sets: 3,
-      reps: "6-8",
-      rir: "1-2",
-      notes: "Movimiento principal. Profundidad controlada. Descanso 120-180s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day3Id,
-      orderIndex: 2,
-      name: "Prensa de Piernas",
-      sets: 3,
-      reps: "10-12",
-      rir: "1",
-      notes: "Énfasis en el cuádriceps. Pies bajos. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day3Id,
-      orderIndex: 3,
-      name: "SS: Extensión de Cuádriceps + Curl Femoral Sentado",
-      sets: 3,
-      reps: "12-20",
-      rir: "0-1",
-      notes: "SS: Cuádriceps y Femorales. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day3Id,
-      orderIndex: 4,
-      name: "Peso Muerto Rumano",
-      sets: 3,
-      reps: "8-10",
-      rir: "1",
-      notes: "Femorales y glúteos. Énfasis en el estiramiento. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day3Id,
-      orderIndex: 5,
-      name: "SS: Elevación de Gemelos Sentado + Rueda Abdominal",
-      sets: 3,
-      reps: "15-20",
-      rir: "1",
-      notes: "SS: Gemelos y Core. Descanso 60s.",
-      isSuperset: 1,
-    },
-  ]);
-
-  // Día 4: Upper (Volumen)
-  await db.insert(customWorkoutDays).values({
-    userId,
-    dayNumber: 4,
-    dayName: "Upper (Volumen)",
-    focus: "Pectoral, Espalda, Hombro, Brazos",
-  });
-
-  const day4Rows = await db.select().from(customWorkoutDays).where((t) => t.userId === userId && t.dayNumber === 4).limit(1);
-  const day4Id = day4Rows[0]?.id;
-
-  await db.insert(customExercises).values([
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 1,
-      name: "Progresión de L-Sit",
-      sets: 3,
-      reps: "10-15 seg",
-      rir: "1-2",
-      notes: "Hacer primero. L-Sit en paralelas o suelo. (10 min)",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 2,
-      name: "Press de Banca Plano con Mancuernas",
-      sets: 3,
-      reps: "8-10",
-      rir: "1",
-      notes: "Pectoral general. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 3,
-      name: "Remo con Mancuerna a una Mano",
-      sets: 3,
-      reps: "10-12",
-      rir: "1",
-      notes: "Espalda media y dorsal. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 4,
-      name: "SS: Press Inclinado en Máquina + Jalón al Pecho",
-      sets: 3,
-      reps: "10-15",
-      rir: "1",
-      notes: "SS: Pectoral superior y Dorsal. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 5,
-      name: "SS: Curl de Bíceps en Banco Predicador + Extensión de Tríceps",
-      sets: 3,
-      reps: "10-15",
-      rir: "1",
-      notes: "SS: Brazos. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day4Id,
-      orderIndex: 6,
-      name: "Elevaciones Laterales en Polea",
-      sets: 3,
-      reps: "15-20",
-      rir: "0",
-      notes: "Al fallo. Hombro medio (V-Taper). Descanso 60s.",
-      isSuperset: 0,
-    },
-  ]);
-
-  // Día 5: Lower (Femorales)
-  await db.insert(customWorkoutDays).values({
-    userId,
-    dayNumber: 5,
-    dayName: "Lower (Femorales)",
-    focus: "Femorales, Cuádriceps, Glúteos",
-  });
-
-  const day5Rows = await db.select().from(customWorkoutDays).where((t) => t.userId === userId && t.dayNumber === 5).limit(1);
-  const day5Id = day5Rows[0]?.id;
-
-  await db.insert(customExercises).values([
-    {
-      customWorkoutDayId: day5Id,
-      orderIndex: 1,
-      name: "Peso Muerto Convencional",
-      sets: 3,
-      reps: "5-8",
-      rir: "1-2",
-      notes: "Movimiento principal. Femorales y glúteos. Descanso 120-180s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day5Id,
-      orderIndex: 2,
-      name: "Zancadas con Mancuernas",
-      sets: 3,
-      reps: "10-12",
-      rir: "1",
-      notes: "Cuádriceps y glúteos. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day5Id,
-      orderIndex: 3,
-      name: "SS: Curl Femoral Tumbado + Extensión de Cuádriceps",
-      sets: 3,
-      reps: "10-15",
-      rir: "1",
-      notes: "SS: Femorales y Cuádriceps. Descanso 60s.",
-      isSuperset: 1,
-    },
-    {
-      customWorkoutDayId: day5Id,
-      orderIndex: 4,
-      name: "Hip Thrust (Empuje de Cadera)",
-      sets: 3,
-      reps: "15-20",
-      rir: "1",
-      notes: "Glúteos. Descanso 90-120s.",
-      isSuperset: 0,
-    },
-    {
-      customWorkoutDayId: day5Id,
-      orderIndex: 5,
-      name: "SS: Elevación de Gemelos de Pie + Elevación de Piernas Colgado",
-      sets: 3,
-      reps: "15-20",
-      rir: "1",
-      notes: "SS: Gemelos y Core. Descanso 60s.",
-      isSuperset: 1,
-    },
-  ]);
-
-  console.log("✅ Custom routine seeded successfully!");
   await connection.end();
 }
 
