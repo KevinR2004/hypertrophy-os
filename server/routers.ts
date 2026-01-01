@@ -396,6 +396,60 @@ export const appRouter = router({
         return await getLowStockSupplements(ctx.user.id);
       }),
   }),
+
+  // Notion Integration Router
+  notion: router({
+    // Check Notion connection status
+    checkConnection: protectedProcedure
+      .query(async () => {
+        const { checkNotionConnection } = await import("./_core/notion");
+        return { connected: await checkNotionConnection() };
+      }),
+
+    // Sync a workout session to Notion
+    syncSession: protectedProcedure
+      .input(z.object({
+        sessionId: z.number(),
+        dayName: z.string(),
+        focus: z.string(),
+        fecha: z.date(),
+        kcalReales: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { syncToNotion, mapFocusToMuscleGroups } = await import("./_core/notion");
+        
+        const result = await syncToNotion({
+          nombre: input.dayName,
+          gruposMusculares: mapFocusToMuscleGroups(input.focus),
+          fecha: input.fecha,
+          kcalReales: input.kcalReales,
+          cumplido: true,
+        });
+
+        return result;
+      }),
+
+    // Manual sync for testing
+    testSync: protectedProcedure
+      .input(z.object({
+        nombre: z.string(),
+        gruposMusculares: z.array(z.string()),
+        kcalReales: z.number().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        const { syncToNotion } = await import("./_core/notion");
+        
+        const result = await syncToNotion({
+          nombre: input.nombre,
+          gruposMusculares: input.gruposMusculares,
+          fecha: new Date(),
+          kcalReales: input.kcalReales,
+          cumplido: true,
+        });
+
+        return result;
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

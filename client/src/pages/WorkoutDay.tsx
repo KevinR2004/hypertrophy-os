@@ -851,6 +851,8 @@ export default function WorkoutDay() {
         onClose={handleSupplementCheckoutComplete}
         sessionId={sessionId || undefined}
         onComplete={handleSupplementCheckoutComplete}
+        workoutDayName={currentDay?.dayName || `Día ${dayId}`}
+        workoutFocus={currentDay?.focus || ""}
       />
     </div>
   );

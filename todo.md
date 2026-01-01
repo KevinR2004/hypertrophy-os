@@ -323,3 +323,32 @@
 - [x] Restore Cortisol Support (Sascha) - 4 caps/dosis - 60/120 caps
 - [x] Omega 3 Fish Oil (Windmill) - 3 softgels/dosis - 45/90 softgels
 - [x] Caffeine Caps 100mg (Gold) - opcional - 90/90 caps
+
+
+## 🔗 INTEGRACIÓN NOTION (Panel de Control) - COMPLETADO
+
+### Objetivo
+- [x] Notion = "Panel de Control" (metas y visualización)
+- [x] Hypertrofit = "Herramienta de Campo" (registro en gym)
+- [x] Sincronización automática al finalizar entrenamiento
+
+### Backend
+- [x] Configurar NOTION_TOKEN como secret
+- [x] Extraer Database ID del link proporcionado (2db6150314fc80568d75d8503c598c92)
+- [x] Crear función syncToNotion() en server/_core/notion.ts
+- [x] Implementar endpoint tRPC: notion.syncSession
+- [x] Test de integración pasando (server/notion.test.ts)
+
+### Campos enviados a Notion
+- [x] Entrenamiento / Registro: (title) Ej: "Push (Pectoral y HSPU)"
+- [x] Grupo muscular: (multi_select) Ej: ["Pectoral", "Hombro", "Tríceps"]
+- [x] Fecha: (date) Fecha del entrenamiento
+- [x] Kcal Reales: (number) Total calorías del día (opcional)
+- [x] ✅ Cumplido: (checkbox) True
+
+### Frontend
+- [x] Integrado en SupplementCheckoutModal al finalizar sesión
+- [x] Toast de confirmación: "📝 Sincronizado con Notion"
+- [x] Manejo de errores con toast de warning
+- [x] Sincroniza incluso si se omite el checkout de suplementos
+

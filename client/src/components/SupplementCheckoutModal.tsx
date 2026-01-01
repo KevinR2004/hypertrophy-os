@@ -13,6 +13,9 @@ interface SupplementCheckoutModalProps {
   onClose: () => void;
   sessionId?: number;
   onComplete?: () => void;
+  // Datos para sincronizar con Notion
+  workoutDayName?: string;
+  workoutFocus?: string;
 }
 
 interface SupplementItem {
@@ -31,7 +34,9 @@ export function SupplementCheckoutModal({
   isOpen, 
   onClose, 
   sessionId,
-  onComplete 
+  onComplete,
+  workoutDayName,
+  workoutFocus,
 }: SupplementCheckoutModalProps) {
   const [supplements, setSupplements] = useState<SupplementItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,14 +53,48 @@ export function SupplementCheckoutModal({
       toast.success("Suplementos registrados", {
         description: `${data.results.length} suplementos descontados del inventario.`,
       });
-      onComplete?.();
-      onClose();
+      // Sincronizar con Notion después de registrar suplementos
+      if (workoutDayName && workoutFocus && sessionId) {
+        syncToNotionMutation.mutate({
+          sessionId,
+          dayName: workoutDayName,
+          focus: workoutFocus,
+          fecha: new Date(),
+        });
+      } else {
+        onComplete?.();
+        onClose();
+      }
     },
     onError: () => {
       toast.error("Error", {
         description: "No se pudieron registrar los suplementos.",
       });
       setIsSubmitting(false);
+    },
+  });
+
+  // Notion sync mutation
+  const syncToNotionMutation = trpc.notion.syncSession.useMutation({
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success("📝 Sincronizado con Notion", {
+          description: "Tu entrenamiento se registró en el Panel de Control.",
+        });
+      } else {
+        toast.warning("Notion", {
+          description: result.error || "No se pudo sincronizar con Notion.",
+        });
+      }
+      onComplete?.();
+      onClose();
+    },
+    onError: () => {
+      toast.warning("Notion", {
+        description: "Error al sincronizar con Notion. Los suplementos sí se registraron.",
+      });
+      onComplete?.();
+      onClose();
     },
   });
 
@@ -121,10 +160,21 @@ export function SupplementCheckoutModal({
   };
 
   const handleSkip = () => {
-    toast.info("Checkout omitido", {
-      description: "No se registraron suplementos.",
-    });
-    onClose();
+    // Aún si omite suplementos, sincronizar con Notion
+    if (workoutDayName && workoutFocus && sessionId) {
+      setIsSubmitting(true);
+      syncToNotionMutation.mutate({
+        sessionId,
+        dayName: workoutDayName,
+        focus: workoutFocus,
+        fecha: new Date(),
+      });
+    } else {
+      toast.info("Checkout omitido", {
+        description: "No se registraron suplementos.",
+      });
+      onClose();
+    }
   };
 
   const checkedCount = supplements.filter((s) => s.checked).length;
