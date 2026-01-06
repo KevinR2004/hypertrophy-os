@@ -19,6 +19,7 @@ interface ExerciseLog {
   setNumber: number;
   reps: number;
   weight: number;
+  duration: number; // Para ejercicios de tiempo (calistenia)
   saved: boolean;
 }
 
@@ -146,6 +147,7 @@ export default function WorkoutDay() {
             setNumber: i + 1,
             reps: 0,
             weight: lastWeight?.weight || 0,
+            duration: 0, // Para ejercicios de tiempo (calistenia)
             saved: false,
           })),
           expanded: index === 0,
@@ -236,7 +238,7 @@ export default function WorkoutDay() {
     }
   };
 
-  const handleUpdateLog = (exerciseId: number, setIndex: number, field: 'reps' | 'weight', value: number) => {
+  const handleUpdateLog = (exerciseId: number, setIndex: number, field: 'reps' | 'weight' | 'duration', value: number) => {
     setExerciseStates((prev) => ({
       ...prev,
       [exerciseId]: {
@@ -289,8 +291,12 @@ export default function WorkoutDay() {
     }
 
     const log = exerciseStates[exerciseId]?.logs[setIndex];
-    if (!log || log.reps === 0) {
-      toast.error("Ingresa al menos las repeticiones");
+    const exercise = exercises?.find(e => e.id === exerciseId);
+    const isTimeExercise = exercise?.metricType === 'time';
+    
+    // Validar según tipo de ejercicio
+    if (!log || (isTimeExercise ? log.duration === 0 : log.reps === 0)) {
+      toast.error(isTimeExercise ? "Registra el tiempo primero" : "Ingresa al menos las repeticiones");
       return;
     }
 
@@ -300,12 +306,13 @@ export default function WorkoutDay() {
           sessionId,
           exerciseId,
           setNumber: log.setNumber,
-          reps: log.reps,
+          reps: isTimeExercise ? 1 : log.reps, // Para tiempo, reps=1 como placeholder
           weight: log.weight,
+          duration: isTimeExercise ? log.duration : undefined, // Solo enviar duration si es ejercicio de tiempo
         });
 
         markSetAsSaved(exerciseId, setIndex);
-        toast.success(`Serie ${log.setNumber} guardada`);
+        toast.success(`Serie ${log.setNumber} guardada ${isTimeExercise ? `(${log.duration}s)` : ''}`);
       } catch (error) {
         // If online save fails, save offline
         saveSetOffline(exerciseId, log);
@@ -728,55 +735,22 @@ export default function WorkoutDay() {
                       )}
 
                       <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3">
-                        Registrar Series
+                        Registrar Series {exercise.metricType === 'time' && <span className="text-cyan-500 ml-2">(Cronómetro)</span>}
                       </h4>
                       <div className="space-y-3">
                         {state?.logs.map((log, setIndex) => (
                           <div
                             key={setIndex}
-                            className={`grid grid-cols-12 gap-2 items-center p-2 rounded-lg ${
+                            className={`p-3 rounded-lg ${
                               log.saved
-                                ? "bg-green-50 dark:bg-green-900/20"
+                                ? "bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700"
                                 : "bg-slate-50 dark:bg-slate-700/30"
                             }`}
                           >
-                            <div className="col-span-2">
+                            <div className="flex items-center justify-between mb-2">
                               <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
                                 Serie {setIndex + 1}
                               </span>
-                            </div>
-                            <div className="col-span-3">
-                              <Label className="text-xs text-slate-500">Reps</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                placeholder="0"
-                                value={log.reps === 0 ? "" : log.reps}
-                                onChange={(e) => {
-                                  const val = e.target.value === "" ? 0 : Number(e.target.value);
-                                  handleUpdateLog(exercise.id, setIndex, "reps", isNaN(val) ? 0 : val);
-                                }}
-                                disabled={log.saved}
-                                className="h-9"
-                              />
-                            </div>
-                            <div className="col-span-3">
-                              <Label className="text-xs text-slate-500">Peso (kg)</Label>
-                              <Input
-                                type="number"
-                                min="0"
-                                step="0.5"
-                                placeholder="0"
-                                value={log.weight === 0 ? "" : log.weight}
-                                onChange={(e) => {
-                                  const val = e.target.value === "" ? 0 : Number(e.target.value);
-                                  handleUpdateLog(exercise.id, setIndex, "weight", isNaN(val) ? 0 : val);
-                                }}
-                                disabled={log.saved}
-                                className="h-9"
-                              />
-                            </div>
-                            <div className="col-span-4 flex justify-end">
                               {log.saved ? (
                                 <Badge className="bg-green-500 text-white">
                                   <Check className="w-3 h-3 mr-1" />
@@ -786,13 +760,50 @@ export default function WorkoutDay() {
                                 <Button
                                   size="sm"
                                   onClick={() => handleSaveSet(exercise.id, setIndex)}
-                                  disabled={logExerciseMutation.isPending || log.reps === 0}
+                                  disabled={logExerciseMutation.isPending || (exercise.metricType === 'time' ? log.duration === 0 : log.reps === 0)}
                                   className="gap-1"
                                 >
                                   <Save className="w-3 h-3" />
                                   Guardar
                                 </Button>
                               )}
+                            </div>
+                            
+                            {/* Input dinámico: Cronómetro para tiempo, Input para reps */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <Label className="text-xs text-slate-500 mb-1 block">
+                                  {exercise.metricType === 'time' ? 'Tiempo (seg)' : 'Reps'}
+                                </Label>
+                                <ExerciseInput
+                                  metricType={(exercise.metricType as 'reps' | 'time' | 'distance') || 'reps'}
+                                  value={exercise.metricType === 'time' ? log.duration : log.reps}
+                                  onChange={(val) => {
+                                    if (exercise.metricType === 'time') {
+                                      handleUpdateLog(exercise.id, setIndex, 'duration', val);
+                                    } else {
+                                      handleUpdateLog(exercise.id, setIndex, 'reps', val);
+                                    }
+                                  }}
+                                  disabled={log.saved}
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs text-slate-500 mb-1 block">Peso (kg)</Label>
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="0.5"
+                                  placeholder="0"
+                                  value={log.weight === 0 ? "" : log.weight}
+                                  onChange={(e) => {
+                                    const val = e.target.value === "" ? 0 : Number(e.target.value);
+                                    handleUpdateLog(exercise.id, setIndex, "weight", isNaN(val) ? 0 : val);
+                                  }}
+                                  disabled={log.saved}
+                                  className="h-10"
+                                />
+                              </div>
                             </div>
                           </div>
                         ))}

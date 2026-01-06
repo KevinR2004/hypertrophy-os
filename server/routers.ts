@@ -70,6 +70,7 @@ export const appRouter = router({
           reps: z.number(),
           weight: z.number(),
           rir: z.number().optional(),
+          duration: z.number().optional(), // Para ejercicios de tiempo (calistenia)
         })
       )
       .mutation(async ({ input }) => {
