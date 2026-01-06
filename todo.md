@@ -403,3 +403,27 @@
 - [x] Utilidad de sonido (playSuccessSound) ya implementada
 - [x] Seed de rutinas ya implementado
 
+
+
+## 🚀 FASE 3: UX Calistenia + Módulo Nutrición
+
+### Ajustes UX Calistenia (Prioridad Alta)
+- [x] Cuenta Regresiva 3s: Al dar Play en isométricos, mostrar 3, 2, 1 antes de iniciar cronómetro
+- [x] Vibración (Haptic): Vibrar al terminar cuenta regresiva y al finalizar descanso
+- [x] Botón Reset: Reiniciar cronómetro a 0 si falló la entrada al ejercicio
+- [x] Full Touch Stop: Toda la pantalla funciona como botón Stop en ejercicios isométricos
+- [x] Wake Lock Inteligente: Pantalla siempre encendida SOLO mientras corre cronómetro isométrico
+
+### Módulo Nutrición - Backend
+- [x] Schema BD: Tabla nutrition_plans y nutrition_meals
+- [x] Seed Data: Plan "Proyecto Superhéroe" (2,500 kcal, Hipertrofia)
+- [x] Endpoints tRPC: getNutritionPlan, getMeals
+
+### Módulo Nutrición - Frontend
+- [x] Componente NutritionCard.tsx con lógica visual
+- [x] Regla de Fusión: Ingrediente + Cantidad en misma línea
+- [x] Código de Color Semáforo: Rojo=Proteínas, Azul=Carbos, Verde=Vegetales
+- [x] Icono Hidratación: Gota 💧 en cada tarjeta
+- [x] Tooltip equivalencias: Click en ingrediente muestra alternativas
+- [x] Página Nutrition.tsx con todas las comidas del día
+- [x] Ruta /nutricion en App.tsx

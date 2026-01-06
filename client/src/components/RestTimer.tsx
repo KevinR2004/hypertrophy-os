@@ -25,6 +25,12 @@ export function RestTimer({ onClose, defaultSeconds = 60 }: RestTimerProps) {
             toast.success("¡Descanso terminado! Hora de la siguiente serie", {
               duration: 5000,
             });
+            
+            // Vibración haptic al finalizar descanso (patrón: largo-corto-largo)
+            if ('vibrate' in navigator) {
+              navigator.vibrate([300, 100, 300, 100, 300]);
+            }
+            
             // Play a notification sound (browser notification API)
             if ("Notification" in window && Notification.permission === "granted") {
               new Notification("Hypertrophy Tracker", {

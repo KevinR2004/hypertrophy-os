@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, lt, asc, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference, supplements, supplementLogs, InsertSupplement, InsertSupplementLog } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference, supplements, supplementLogs, InsertSupplement, InsertSupplementLog, nutritionPlans, nutritionMeals, nutritionItems } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -918,4 +918,106 @@ export async function getLowStockSupplements(userId: number) {
 
   // Filter supplements where currentUnits <= lowStockAlert
   return allSupps.filter(supp => supp.currentUnits <= supp.lowStockAlert);
+}
+
+
+// ==================== NUTRITION FUNCTIONS ====================
+
+/**
+ * Get user's active nutrition plan with all meals and items
+ */
+export async function getUserNutritionPlan(userId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Get active plan
+  const plans = await db
+    .select()
+    .from(nutritionPlans)
+    .where(and(
+      eq(nutritionPlans.userId, userId),
+      eq(nutritionPlans.isActive, 1)
+    ))
+    .limit(1);
+
+  if (plans.length === 0) return null;
+
+  const plan = plans[0];
+
+  // Get all meals for this plan
+  const mealsData = await db
+    .select()
+    .from(nutritionMeals)
+    .where(eq(nutritionMeals.planId, plan.id))
+    .orderBy(asc(nutritionMeals.orderIndex));
+
+  // Get all items for each meal
+  const mealsWithItems = await Promise.all(
+    mealsData.map(async (meal) => {
+      const items = await db
+        .select()
+        .from(nutritionItems)
+        .where(eq(nutritionItems.mealId, meal.id))
+        .orderBy(asc(nutritionItems.orderIndex));
+
+      return {
+        ...meal,
+        items: items.map(item => ({
+          ...item,
+          equivalents: item.equivalents ? JSON.parse(item.equivalents) : null
+        }))
+      };
+    })
+  );
+
+  return {
+    ...plan,
+    meals: mealsWithItems
+  };
+}
+
+/**
+ * Get a specific meal by ID with all its items
+ */
+export async function getNutritionMealById(mealId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const meals = await db
+    .select()
+    .from(nutritionMeals)
+    .where(eq(nutritionMeals.id, mealId))
+    .limit(1);
+
+  if (meals.length === 0) return null;
+
+  const meal = meals[0];
+
+  const items = await db
+    .select()
+    .from(nutritionItems)
+    .where(eq(nutritionItems.mealId, mealId))
+    .orderBy(asc(nutritionItems.orderIndex));
+
+  return {
+    ...meal,
+    items: items.map(item => ({
+      ...item,
+      equivalents: item.equivalents ? JSON.parse(item.equivalents) : null
+    }))
+  };
+}
+
+/**
+ * Get all nutrition plans for a user (including inactive)
+ */
+export async function getAllUserNutritionPlans(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(nutritionPlans)
+    .where(eq(nutritionPlans.userId, userId))
+    .orderBy(desc(nutritionPlans.createdAt));
 }

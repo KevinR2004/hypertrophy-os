@@ -451,6 +451,26 @@ export const appRouter = router({
         return result;
       }),
   }),
+
+  // ==================== NUTRITION ROUTER ====================
+  nutrition: router({
+    getPlan: protectedProcedure.query(async ({ ctx }) => {
+      const { getUserNutritionPlan } = await import("./db");
+      return await getUserNutritionPlan(ctx.user.id);
+    }),
+
+    getMeal: protectedProcedure
+      .input(z.object({ mealId: z.number() }))
+      .query(async ({ input }) => {
+        const { getNutritionMealById } = await import("./db");
+        return await getNutritionMealById(input.mealId);
+      }),
+
+    getAllPlans: protectedProcedure.query(async ({ ctx }) => {
+      const { getAllUserNutritionPlans } = await import("./db");
+      return await getAllUserNutritionPlans(ctx.user.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

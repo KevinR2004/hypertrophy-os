@@ -14,6 +14,7 @@ import { ComparisonSlider } from "./components/ComparisonSlider";
 import { ProgressDashboard } from "./components/ProgressDashboard";
 import { WorkoutTracker } from "./components/WorkoutTracker";
 import SessionDetail from "./pages/SessionDetail";
+import Nutrition from "./pages/Nutrition";
 
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/dashboard" component={ProgressDashboard} />
       <Route path="/workout-tracker" component={WorkoutTracker} />
       <Route path="/session/:id" component={SessionDetail} />
+      <Route path="/nutricion" component={Nutrition} />
 
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

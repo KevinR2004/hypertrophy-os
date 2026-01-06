@@ -253,3 +253,56 @@ export type Supplement = typeof supplements.$inferSelect;
 export type InsertSupplement = typeof supplements.$inferInsert;
 export type SupplementLog = typeof supplementLogs.$inferSelect;
 export type InsertSupplementLog = typeof supplementLogs.$inferInsert;
+
+
+/**
+ * Nutrition Plans Table
+ * Stores user's nutrition plans (e.g., "Proyecto Superhéroe - Hipertrofia 2,500 kcal")
+ */
+export const nutritionPlans = mysqlTable("nutrition_plans", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  name: varchar("name", { length: 200 }).notNull(), // "Proyecto Superhéroe (Hipertrofia - 2,500 kcal)"
+  targetCalories: int("target_calories").notNull(), // 2500
+  isActive: int("is_active").default(1).notNull(), // 0 or 1 (boolean)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().onUpdateNow().notNull(),
+});
+
+/**
+ * Nutrition Meals Table
+ * Stores individual meals within a nutrition plan
+ */
+export const nutritionMeals = mysqlTable("nutrition_meals", {
+  id: int("id").autoincrement().primaryKey(),
+  planId: int("plan_id").notNull(),
+  time: varchar("time", { length: 10 }).notNull(), // "06:30", "13:00"
+  mealType: mysqlEnum("meal_type", ["activation", "breakfast", "lunch", "pre_workout", "supplements", "dinner", "snack"]).notNull(),
+  title: varchar("title", { length: 100 }).notNull(), // "Elixir de Activación", "Desayuno Anabólico"
+  orderIndex: int("order_index").notNull(), // Order in the day
+  swapOption: text("swap_option"), // Alternative option text
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+/**
+ * Nutrition Items Table
+ * Stores individual food items within a meal
+ */
+export const nutritionItems = mysqlTable("nutrition_items", {
+  id: int("id").autoincrement().primaryKey(),
+  mealId: int("meal_id").notNull(),
+  name: varchar("name", { length: 100 }).notNull(), // "Huevos Enteros", "Pollo/Cerdo"
+  amount: varchar("amount", { length: 50 }).notNull(), // "3 und", "170g - 180g"
+  category: mysqlEnum("category", ["protein", "carb", "veggie", "fat", "supp", "liquid"]).default("protein"),
+  detail: text("detail"), // "Peso Crudo", "Tomar con grasa"
+  equivalents: text("equivalents"), // JSON string: ["Pescado Blanco", "Res Magra"]
+  orderIndex: int("order_index").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type NutritionPlan = typeof nutritionPlans.$inferSelect;
+export type InsertNutritionPlan = typeof nutritionPlans.$inferInsert;
+export type NutritionMeal = typeof nutritionMeals.$inferSelect;
+export type InsertNutritionMeal = typeof nutritionMeals.$inferInsert;
+export type NutritionItem = typeof nutritionItems.$inferSelect;
+export type InsertNutritionItem = typeof nutritionItems.$inferInsert;

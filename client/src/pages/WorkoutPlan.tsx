@@ -2,7 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
-import { Dumbbell, TrendingUp, Calendar, Utensils, UtensilsCrossed, Star, ChevronDown } from "lucide-react";
+import { Dumbbell, TrendingUp, Calendar, Utensils, UtensilsCrossed, Star, ChevronDown, Apple } from "lucide-react";
 import { useState } from "react";
 
 // Paleta de colores neón para cada día
@@ -57,6 +57,12 @@ export default function WorkoutPlan() {
                 <Button variant="outline" className="gap-2 border-pink-500 text-pink-400 hover:bg-pink-500/10">
                   <Utensils className="w-4 h-4" />
                   Suplementos
+                </Button>
+              </Link>
+              <Link href="/nutricion">
+                <Button variant="outline" className="gap-2 border-green-500 text-green-400 hover:bg-green-500/10">
+                  <Apple className="w-4 h-4" />
+                  Nutrición
                 </Button>
               </Link>
             </div>
