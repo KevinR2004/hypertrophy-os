@@ -13,6 +13,7 @@ import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
 import { RestTimer } from "@/components/RestTimer";
 import { SupplementCheckoutModal } from "@/components/SupplementCheckoutModal";
+import { ExerciseInput } from "@/components/ExerciseInput";
 
 interface ExerciseLog {
   setNumber: number;
@@ -81,6 +82,7 @@ export default function WorkoutDay() {
         ...ex,
         workoutDayId: ex.customWorkoutDayId,
         isSuperset: ex.isSuperset === 1,
+        metricType: ex.metricType || 'reps', // Asegurar que metricType se pase
       }));
     }
     return standardExercises;
@@ -641,6 +643,12 @@ export default function WorkoutDay() {
                         {exercise.isSuperset && !isCompleted && (
                           <Badge variant="secondary" className="bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">
                             Superserie
+                          </Badge>
+                        )}
+                        {/* Etiqueta visual para Tiempo vs Reps */}
+                        {exercise.metricType === 'time' && (
+                          <Badge variant="secondary" className="bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300">
+                            ⏱️ Isométrico
                           </Badge>
                         )}
                         {/* Last weight indicator */}

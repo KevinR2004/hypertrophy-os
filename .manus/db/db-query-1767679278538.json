@@ -1,0 +1,25 @@
+{
+  "query": "SELECT id, name, metric_type FROM custom_exercises WHERE metric_type = 'time';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute SELECT id, name, metric_type FROM custom_exercises WHERE metric_type = 'time';",
+  "rows": [
+    {
+      "id": "60001",
+      "name": "Progresión de Planche (Habilidad)",
+      "metric_type": "time"
+    },
+    {
+      "id": "60009",
+      "name": "Progresión Front Lever (Habilidad)",
+      "metric_type": "time"
+    },
+    {
+      "id": "60024",
+      "name": "Progresión L-Sit (Habilidad)",
+      "metric_type": "time"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tname\tmetric_type\n60001\tProgresión de Planche (Habilidad)\ttime\n60009\tProgresión Front Lever (Habilidad)\ttime\n60024\tProgresión L-Sit (Habilidad)\ttime\n",
+  "stderr": "",
+  "execution_time_ms": 104
+}

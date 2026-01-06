@@ -18,7 +18,7 @@ const workoutRoutine = [
     focus: "Pectoral, Hombro, Tríceps",
     color: "#00ff88",
     exercises: [
-      { order: 1, name: "Progresión de Planche (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck Planche o Pica." },
+      { order: 1, name: "Progresión de Planche (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck Planche o Pica.", metricType: "time" },
       { order: 2, name: "Press de Banca Inclinado", sets: 3, reps: "6-8", rir: "1-2", notes: "Énfasis pectoral superior. Controlar bajada." },
       { order: 3, name: "Press de Banca Plano", sets: 3, reps: "8-10", rir: "2", notes: "Volumen pectoral medio." },
       { order: 4, name: "Aperturas en Polea", sets: 3, reps: "12-15", rir: "1", notes: "Énfasis estiramiento." },
@@ -35,7 +35,7 @@ const workoutRoutine = [
     focus: "Espalda, Bíceps, Trapecio",
     color: "#ff006e",
     exercises: [
-      { order: 1, name: "Progresión Front Lever (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck o Negativas." },
+      { order: 1, name: "Progresión Front Lever (Habilidad)", sets: 3, reps: "5-10 seg", rir: "1-2", notes: "Hacer primero. Tuck o Negativas.", metricType: "time" },
       { order: 2, name: "Remo con Barra (Pendlay)", sets: 3, reps: "6-8", rir: "1-2", notes: "Torso paralelo al suelo." },
       { order: 3, name: "Jalón al Pecho (Ancho)", sets: 3, reps: "8-10", rir: "2", notes: "Dorsal ancho (V-Taper)." },
       { order: 4, name: "Remo en Máquina (Neutro)", sets: 3, reps: "10-12", rir: "1", notes: "Espalda media." },
@@ -68,7 +68,7 @@ const workoutRoutine = [
     focus: "Pectoral, Espalda, Hombro, Brazos",
     color: "#b300ff",
     exercises: [
-      { order: 1, name: "Progresión L-Sit (Habilidad)", sets: 3, reps: "10-15 seg", rir: "1-2", notes: "En paralelas o suelo." },
+      { order: 1, name: "Progresión L-Sit (Habilidad)", sets: 3, reps: "10-15 seg", rir: "1-2", notes: "En paralelas o suelo.", metricType: "time" },
       { order: 2, name: "Press Banca Mancuernas", sets: 3, reps: "8-10", rir: "1", notes: "Pectoral general." },
       { order: 3, name: "Remo Mancuerna Una Mano", sets: 3, reps: "10-12", rir: "1", notes: "Dorsal." },
       { order: 4, name: "Press Inclinado Máquina", sets: 3, reps: "10-12", rir: "1", notes: "Pectoral superior." },
@@ -149,6 +149,7 @@ async function seedCustomRoutine() {
         rir: exercise.rir,
         notes: exercise.notes,
         isSuperset: 0,
+        metricType: (exercise as any).metricType || "reps", // 'time' para isométricos, 'reps' por defecto
       });
       console.log(`   ✓ ${exercise.order}. ${exercise.name}`);
     }

@@ -1,0 +1,9 @@
+{
+  "query": "DELETE FROM custom_exercises; DELETE FROM custom_workout_days;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 3PeDKxUzeknxmy5.73fe905e62f5 --database 4raYutvpwTthfhg7X4B2d8 --execute DELETE FROM custom_exercises; DELETE FROM custom_workout_days;",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 1751
+}
