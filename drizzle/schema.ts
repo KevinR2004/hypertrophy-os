@@ -50,6 +50,8 @@ export const exercises = mysqlTable("exercises", {
   alternativeExerciseId: int("alternative_exercise_id"), // ID of alternative exercise
   alternativeName: varchar("alternative_name", { length: 200 }), // Name of alternative
   targetMuscle: varchar("target_muscle", { length: 100 }), // Target muscle group
+  // CALISTENIA: Define si el ejercicio se mide en Reps, Tiempo o Distancia
+  metricType: varchar("metric_type", { length: 20 }).default("reps"), // 'reps', 'time', 'distance'
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -76,6 +78,9 @@ export const exerciseLogs = mysqlTable("exercise_logs", {
   weight: int("weight").notNull(), // Weight in kg (stored as integer, e.g., 50 = 50kg)
   rir: int("rir"), // Actual RIR (optional)
   rpe: int("rpe"), // Rate of Perceived Exertion (1-10) for the exercise
+  // CALISTENIA: Nuevos campos para lastre y tiempo
+  addedWeight: decimal("added_weight", { precision: 5, scale: 2 }), // Lastre (+) o Asistencia (-) en kg
+  duration: int("duration"), // Tiempo bajo tensión en segundos (para isométricos)
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -102,6 +107,8 @@ export const customExercises = mysqlTable("custom_exercises", {
   rir: varchar("rir", { length: 20 }).notNull(),
   notes: text("notes"),
   isSuperset: int("is_superset").default(0).notNull(),
+  // CALISTENIA: Define si el ejercicio se mide en Reps, Tiempo o Distancia
+  metricType: varchar("metric_type", { length: 20 }).default("reps"), // 'reps', 'time', 'distance'
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

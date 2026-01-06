@@ -352,3 +352,54 @@
 - [x] Manejo de errores con toast de warning
 - [x] Sincroniza incluso si se omite el checkout de suplementos
 
+
+
+## 🚀 FASE 2: Correcciones Críticas UX + Calistenia
+
+### PARTE A: Correcciones Críticas de UX (Prioridad Alta)
+
+#### 1. Draft Saving (Anti-Frustración)
+- [x] Problema: Al bloquear móvil o cambiar app, se borran inputs no guardados
+- [x] Solución: Hook usePersistentInput guarda estado en localStorage
+- [x] Al recargar, hidratar formulario con datos guardados
+
+#### 2. Cronómetro en Background (Delta Timer)
+- [x] Problema: Timer de descanso se detiene cuando pantalla se apaga
+- [x] Solución: Hook useDeltaTimer con cálculo por Delta
+- [x] Fórmula: Tiempo Restante = Duración - (Date.now() - HoraInicio)
+
+#### 3. Soporte Offline (Optimistic UI)
+- [ ] Problema: Fallos al guardar sets en zonas con mala señal
+- [ ] Solución: Actualizaciones optimistas + cola de peticiones en background
+
+#### 4. Duración de Sesión
+- [x] Hook useSessionDuration para cronómetro global
+- [x] Guarda duration_minutes al finalizar sesión
+- [x] Calcula densidad de entrenamiento
+
+### PARTE B: Adaptación para Calistenia e Isometría
+
+#### 1. Cambios en Schema BD
+- [x] Agregar campo metricType a exercises ('reps', 'time', 'distance')
+- [x] Agregar campo addedWeight a exerciseLogs (lastre + o asistencia -)
+- [x] Agregar campo duration a exerciseLogs (segundos bajo tensión)
+- [x] Migración ejecutada exitosamente
+
+#### 2. Lógica de UI
+- [x] Componente ExerciseInput dinámico creado
+- [x] Si metricType === 'time', muestra cronómetro con Play/Stop
+- [x] Componente AddedWeightInput para Lastre/Asistencia
+
+### PARTE C: Tema Visual Cyberpunk (Ya implementado)
+- [x] Paleta: #0a0e27 (fondo), #00ff88 (primario), #ff006e (secundario), #00d9ff (acento)
+- [x] Tipografía: Space Grotesk, Inter, JetBrains Mono
+- [x] Efectos: Glassmorphism, glow
+
+### PARTE D: Ejercicios Alternativos (Ya implementado)
+- [x] Campo alternative_exercise_id en BD
+- [x] Botón Shuffle en WorkoutTracker
+
+### PARTE E: Scripts Base
+- [x] Utilidad de sonido (playSuccessSound) ya implementada
+- [x] Seed de rutinas ya implementado
+
