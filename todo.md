@@ -427,3 +427,11 @@
 - [x] Tooltip equivalencias: Click en ingrediente muestra alternativas
 - [x] Página Nutrition.tsx con todas las comidas del día
 - [x] Ruta /nutricion en App.tsx
+
+
+## 🔀 MERGE QUIRÚRGICO: App_Final → Manus
+- [x] Nutrition.tsx: Mejor manejo de errores (sesión expirada, error genérico, retry:false)
+- [x] Supplements.tsx: Info Card colapsable "¿Cómo funciona?" + mejor formato dosis
+- [x] Progress.tsx: Tipos explícitos + mejor manejo de dayName (ya estaba integrado en Manus)
+- [x] GlobalWorkoutTimer.tsx: Copiar componente nuevo de timer global
+- [ ] Generar ZIP completo del proyecto para descarga local en Mac

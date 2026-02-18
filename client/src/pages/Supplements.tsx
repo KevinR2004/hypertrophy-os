@@ -15,6 +15,7 @@ export default function Supplements() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editValue, setEditValue] = useState<string>("");
   const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [showInfo, setShowInfo] = useState(false);
 
   // Fetch supplements from DB
   const { data: supplements, isLoading, refetch } = trpc.supplements.getAll.useQuery();
@@ -229,7 +230,7 @@ export default function Supplements() {
                       <div className="flex items-center justify-between text-sm mb-4">
                         <span className="text-slate-400">Dosis por uso:</span>
                         <span className="text-cyan-400 font-semibold">
-                          {parseFloat(supp.defaultDose)} {supp.unitType}
+                          {Number(supp.defaultDose).toFixed(2)} {supp.unitType}
                         </span>
                       </div>
 
@@ -287,38 +288,52 @@ export default function Supplements() {
           </div>
         ))}
 
-        {/* Info Card */}
-        <Card className="mt-8 bg-cyan-900/20 border-cyan-500/30">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2 text-cyan-400">
-              <Package className="w-5 h-5" />
-              ¿Cómo funciona?
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm text-slate-300">
-            <div className="flex items-start gap-2">
-              <span className="text-cyan-400">1.</span>
-              <p>
-                <strong>Sin resta automática:</strong> Al finalizar tu entrenamiento, aparecerá una ventana 
-                donde confirmas qué suplementos tomaste. Solo entonces se resta del inventario.
-              </p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-cyan-400">2.</span>
-              <p>
-                <strong>Ajuste manual:</strong> Usa el botón <Pencil className="w-3 h-3 inline" /> para 
-                corregir la cantidad si calculaste mal o se derramó producto.
-              </p>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="text-cyan-400">3.</span>
-              <p>
-                <strong>Alertas de stock:</strong> Cuando un producto llegue al nivel de alerta, 
-                aparecerá en rojo para que sepas que debes reabastecerte.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Info Card Colapsable */}
+        <div className="mt-8 flex justify-center">
+          <div className="w-full max-w-2xl">
+            <Card className="bg-cyan-900/20 border-cyan-500/30">
+              <CardHeader 
+                className="cursor-pointer" 
+                onClick={() => setShowInfo(!showInfo)}
+              >
+                <CardTitle className="text-lg flex items-center justify-between text-cyan-400">
+                  <div className="flex items-center gap-2">
+                    <Package className="w-5 h-5" />
+                    ¿Cómo funciona?
+                  </div>
+                  <Button variant="ghost" size="icon" className="h-8 w-8">
+                    {showInfo ? "−" : "+"}
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              {showInfo && (
+                <CardContent className="space-y-3 text-sm text-slate-300">
+                  <div className="flex items-start gap-2">
+                    <span className="text-cyan-400">1.</span>
+                    <p>
+                      <strong>Sin resta automática:</strong> Al finalizar tu entrenamiento, aparecerá una ventana 
+                      donde confirmas qué suplementos tomaste. Solo entonces se resta del inventario.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-cyan-400">2.</span>
+                    <p>
+                      <strong>Ajuste manual:</strong> Usa el botón <Pencil className="w-3 h-3 inline" /> para 
+                      corregir la cantidad si calculaste mal o se derramó producto.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="text-cyan-400">3.</span>
+                    <p>
+                      <strong>Alertas de stock:</strong> Cuando un producto llegue al nivel de alerta, 
+                      aparecerá en rojo para que sepas que debes reabastecerte.
+                    </p>
+                  </div>
+                </CardContent>
+              )}
+            </Card>
+          </div>
+        </div>
       </main>
 
       {/* History Modal */}

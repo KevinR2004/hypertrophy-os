@@ -23,8 +23,9 @@ export default function Nutrition() {
   const [expandedMeals, setExpandedMeals] = useState<Set<number>>(new Set([1, 2, 3, 4, 5, 6])); // Todas expandidas por defecto
 
   // Obtener plan de nutrición del usuario
-  const { data: nutritionPlan, isLoading } = trpc.nutrition.getPlan.useQuery(undefined, {
+  const { data: nutritionPlan, isLoading, error } = trpc.nutrition.getPlan.useQuery(undefined, {
     enabled: !!user,
+    retry: false,
   });
 
   const toggleMeal = (mealId: number) => {
@@ -146,8 +147,30 @@ export default function Nutrition() {
           </div>
         )}
 
+        {/* Error de autenticación */}
+        {error?.data?.code === 'UNAUTHORIZED' && (
+          <Card className="bg-zinc-800/50 border-zinc-700">
+            <CardContent className="pt-6 text-center">
+              <Utensils className="w-12 h-12 mx-auto text-zinc-600 mb-4" />
+              <h3 className="text-lg font-semibold text-white mb-2">
+                Sesión expirada
+              </h3>
+              <p className="text-zinc-400 mb-4">
+                Por favor, inicia sesión para ver tu plan de nutrición.
+              </p>
+              <Button 
+                onClick={() => window.location.href = getLoginUrl()}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Iniciar Sesión
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* No Plan Found */}
-        {!isLoading && !nutritionPlan && (
+        {!isLoading && !error && !nutritionPlan && (
           <Card className="bg-zinc-800/50 border-zinc-700">
             <CardContent className="pt-6 text-center">
               <Utensils className="w-12 h-12 mx-auto text-zinc-600 mb-4" />
@@ -156,6 +179,21 @@ export default function Nutrition() {
               </h3>
               <p className="text-zinc-400">
                 No tienes un plan de nutrición configurado todavía.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Error genérico */}
+        {error && error.data?.code !== 'UNAUTHORIZED' && (
+          <Card className="bg-red-900/20 border-red-700">
+            <CardContent className="pt-6 text-center">
+              <Utensils className="w-12 h-12 mx-auto text-red-600 mb-4" />
+              <h3 className="text-lg font-semibold text-white mb-2">
+                Error al cargar plan
+              </h3>
+              <p className="text-zinc-400">
+                {error.message || 'Hubo un problema al cargar tu plan de nutrición. Por favor, intenta más tarde.'}
               </p>
             </CardContent>
           </Card>
