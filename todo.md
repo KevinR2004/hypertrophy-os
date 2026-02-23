@@ -434,4 +434,4 @@
 - [x] Supplements.tsx: Info Card colapsable "¿Cómo funciona?" + mejor formato dosis
 - [x] Progress.tsx: Tipos explícitos + mejor manejo de dayName (ya estaba integrado en Manus)
 - [x] GlobalWorkoutTimer.tsx: Copiar componente nuevo de timer global
-- [ ] Generar ZIP completo del proyecto para descarga local en Mac
+- [x] Generar ZIP completo del proyecto para descarga local en Mac

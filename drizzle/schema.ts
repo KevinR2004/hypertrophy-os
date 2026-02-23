@@ -52,6 +52,9 @@ export const exercises = mysqlTable("exercises", {
   targetMuscle: varchar("target_muscle", { length: 100 }), // Target muscle group
   // CALISTENIA: Define si el ejercicio se mide en Reps, Tiempo o Distancia
   metricType: varchar("metric_type", { length: 20 }).default("reps"), // 'reps', 'time', 'distance'
+  // FASE 3: Media References
+  imageUrl: text("image_url"), // URL to exercise reference image
+  videoUrl: text("video_url"), // URL to exercise reference video
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -97,6 +100,7 @@ export const customWorkoutDays = mysqlTable("custom_workout_days", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+
 export const customExercises = mysqlTable("custom_exercises", {
   id: int("id").autoincrement().primaryKey(),
   customWorkoutDayId: int("custom_workout_day_id").notNull(),
@@ -109,6 +113,9 @@ export const customExercises = mysqlTable("custom_exercises", {
   isSuperset: int("is_superset").default(0).notNull(),
   // CALISTENIA: Define si el ejercicio se mide en Reps, Tiempo o Distancia
   metricType: varchar("metric_type", { length: 20 }).default("reps"), // 'reps', 'time', 'distance'
+  // FASE 3: Media References
+  imageUrl: text("image_url"), // URL to exercise reference image
+  videoUrl: text("video_url"), // URL to exercise reference video
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

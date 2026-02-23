@@ -3,11 +3,12 @@ import { useRoute, Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Dumbbell, Clock, Zap, Timer, Check, Save, ChevronDown, ChevronUp, History, Wifi, WifiOff, StickyNote } from "lucide-react";
+import { ArrowLeft, Dumbbell, Clock, Zap, Timer, Check, Save, ChevronDown, ChevronUp, History, Wifi, WifiOff, StickyNote, Image, PlayCircle, X } from "lucide-react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from "@/components/ui/dialog";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { toast } from "sonner";
@@ -45,7 +46,12 @@ interface OfflineSession {
   exerciseNotes: Record<number, string>;
 }
 
+interface WakeLockSentinel {
+  release(): Promise<void>;
+}
+
 const OFFLINE_STORAGE_KEY = "hypertrophy_offline_session";
+const DRAFT_STORAGE_KEY = "workout_ui_draft";
 
 export default function WorkoutDay() {
   const [, params] = useRoute("/workout/:dayId");
@@ -98,9 +104,111 @@ export default function WorkoutDay() {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [hasPendingSync, setHasPendingSync] = useState(false);
   const [showSupplementModal, setShowSupplementModal] = useState(false);
+  const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
+  const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<{ type: 'image' | 'video'; url: string } | null>(null);
 
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
+
+  // FASE 1: Draft Saving - Guardar estado de ejercicios en localStorage
+  useEffect(() => {
+    if (isSessionActive && sessionId) {
+      const draft = {
+        exerciseStates,
+        isSessionActive,
+        sessionId,
+        dayId,
+        timestamp: Date.now(),
+      };
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    }
+  }, [exerciseStates, isSessionActive, sessionId, dayId]);
+
+  // FASE 1: Restaurar draft al montar el componente
+  useEffect(() => {
+    const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (savedDraft) {
+      try {
+        const draft = JSON.parse(savedDraft);
+        // Verificar que el draft sea del mismo día
+        if (draft.dayId === dayId && draft.isSessionActive) {
+          const shouldRestore = window.confirm(
+            "Se encontró una sesión sin guardar. ¿Deseas restaurarla?"
+          );
+          if (shouldRestore) {
+            setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
+            setIsSessionActive(draft.isSessionActive);
+            setSessionId(draft.sessionId);
+          } else {
+            localStorage.removeItem(DRAFT_STORAGE_KEY);
+          }
+        }
+      } catch (error) {
+        console.error("Error al restaurar draft:", error);
+        localStorage.removeItem(DRAFT_STORAGE_KEY);
+      }
+    }
+  }, [dayId]);
+
+  // FASE 2: Wake Lock API - Mantener pantalla encendida durante sesión activa
+  useEffect(() => {
+    const requestWakeLock = async () => {
+      try {
+        if ('wakeLock' in navigator) {
+          const lock = await (navigator as any).wakeLock.request('screen');
+          setWakeLock(lock);
+          console.log('Wake Lock activado');
+
+          // Listener para visibilitychange
+          const handleVisibilityChange = async () => {
+            if (document.hidden) {
+              return; // Documento oculto, no hacer nada
+            }
+            // Documento visible nuevamente, solicitar Wake Lock
+            try {
+              if ('wakeLock' in navigator) {
+                const newLock = await (navigator as any).wakeLock.request('screen');
+                setWakeLock(newLock);
+              }
+            } catch (error) {
+              console.error('Error al reactivar Wake Lock:', error);
+            }
+          };
+
+          document.addEventListener('visibilitychange', handleVisibilityChange);
+
+          return () => {
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+          };
+        }
+      } catch (error) {
+        console.warn('Wake Lock no disponible o rechazado:', error);
+      }
+    };
+
+    const releaseWakeLock = async () => {
+      if (wakeLock) {
+        try {
+          await wakeLock.release();
+          setWakeLock(null);
+          console.log('Wake Lock liberado');
+        } catch (error) {
+          console.error('Error al liberar Wake Lock:', error);
+        }
+      }
+    };
+
+    if (isSessionActive) {
+      requestWakeLock();
+    } else {
+      releaseWakeLock();
+    }
+
+    return () => {
+      releaseWakeLock();
+    };
+  }, [isSessionActive, wakeLock]);
 
   // Monitor online/offline status
   useEffect(() => {
@@ -480,6 +588,8 @@ export default function WorkoutDay() {
     setIsSessionActive(false);
     setSessionId(null);
     setShowSupplementModal(false);
+    // FASE 1: Limpiar draft al completar checkout
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
   };
 
   const useLastWeight = (exerciseId: number) => {
@@ -666,7 +776,38 @@ export default function WorkoutDay() {
                           </Badge>
                         )}
                       </div>
-                      <CardTitle className="text-lg mb-2">{exercise.name}</CardTitle>
+                      <div className="flex items-center justify-between mb-2">
+                        <CardTitle className="text-lg">{exercise.name}</CardTitle>
+                        {/* FASE 3: Media Reference Buttons */}
+                        <div className="flex items-center gap-1">
+                          {exercise.imageUrl && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => {
+                                setSelectedMedia({ type: 'image', url: exercise.imageUrl! });
+                                setMediaDialogOpen(true);
+                              }}
+                            >
+                              <Image className="w-4 h-4 text-blue-500" />
+                            </Button>
+                          )}
+                          {exercise.videoUrl && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => {
+                                setSelectedMedia({ type: 'video', url: exercise.videoUrl! });
+                                setMediaDialogOpen(true);
+                              }}
+                            >
+                              <PlayCircle className="w-4 h-4 text-red-500" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                       {exercise.notes && (
                         <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
                           {exercise.notes}
@@ -861,9 +1002,36 @@ export default function WorkoutDay() {
         </Card>
       </main>
 
-      {/* Rest Timer */}
+       {/* Rest Timer */}
       {showTimer && <RestTimer onClose={() => setShowTimer(false)} />}
-
+      
+      {/* FASE 3: Media Reference Modal */}
+      <Dialog open={mediaDialogOpen} onOpenChange={setMediaDialogOpen}>
+        <DialogContent className="max-w-2xl bg-slate-900 border-slate-700">
+          <DialogHeader>
+            <DialogTitle className="text-white">
+              {selectedMedia?.type === 'image' ? 'Referencia de Imagen' : 'Referencia de Video'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center justify-center">
+            {selectedMedia?.type === 'image' ? (
+              <img
+                src={selectedMedia.url}
+                alt="Exercise reference"
+                className="max-w-full max-h-[500px] rounded-lg object-contain"
+              />
+            ) : (
+              <iframe
+                src={selectedMedia?.url}
+                title="Exercise video"
+                className="w-full h-[500px] rounded-lg"
+                allowFullScreen
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+      
       {/* Supplement Checkout Modal */}
       <SupplementCheckoutModal
         isOpen={showSupplementModal}
