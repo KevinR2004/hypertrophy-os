@@ -435,3 +435,22 @@
 - [x] Progress.tsx: Tipos explícitos + mejor manejo de dayName (ya estaba integrado en Manus)
 - [x] GlobalWorkoutTimer.tsx: Copiar componente nuevo de timer global
 - [x] Generar ZIP completo del proyecto para descarga local en Mac
+
+
+## 🐛 BUGS REPORTADOS (Post FASE 1-4)
+- [x] Bug 1: Draft Saving no restaura reps/peso/tiempo al recargar (datos vuelven a 0)
+  - Fix: Flag `draftRestored` evita que useEffect de inicialización sobreescriba draft restaurado
+  - Fix: Timestamp de expiración (24h) para drafts viejos
+- [x] Bug 2: Temporizador de descanso no sincroniza offline (apagar pantalla 1min, al volver faltaban 11s en vez de 0)
+  - Fix: RestTimer reescrito con Delta Timer (Date.now() - startTime)
+  - Fix: Persistencia en localStorage para sobrevivir pantalla apagada
+  - Fix: Recalculación automática al volver de visibilitychange
+- [x] Bug 3: Verificar Wake Lock funciona correctamente en móvil
+  - Fix: Eliminado loop infinito por dependencia de wakeLock en useEffect
+  - Fix: Usar useRef para wakeLock + solo depender de isSessionActive
+  - Fix: Re-adquirir Wake Lock al volver de visibilitychange
+- [x] Bug 4: Media References (botones imagen/video) no visibles en UI
+  - Fix: Botones siempre visibles (opacidad reducida si no hay URL)
+  - Fix: Toast informativo cuando no hay media disponible
+  - Fix: Seed de 31 ejercicios con URLs de YouTube embed
+- [ ] Bug 5: Git push a GitHub con arreglos definitivos

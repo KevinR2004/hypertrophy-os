@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Dumbbell, Clock, Zap, Timer, Check, Save, ChevronDown, ChevronUp, History, Wifi, WifiOff, StickyNote, Image, PlayCircle, X } from "lucide-react";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -107,6 +107,7 @@ export default function WorkoutDay() {
   const [wakeLock, setWakeLock] = useState<WakeLockSentinel | null>(null);
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'image' | 'video'; url: string } | null>(null);
+  const [draftRestored, setDraftRestored] = useState(false); // Flag para evitar sobreescribir draft
 
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
@@ -131,8 +132,9 @@ export default function WorkoutDay() {
     if (savedDraft) {
       try {
         const draft = JSON.parse(savedDraft);
-        // Verificar que el draft sea del mismo día
-        if (draft.dayId === dayId && draft.isSessionActive) {
+        // Verificar que el draft sea del mismo día y que no haya expirado (max 24h)
+        const isRecent = (Date.now() - draft.timestamp) < 24 * 60 * 60 * 1000;
+        if (draft.dayId === dayId && draft.isSessionActive && isRecent) {
           const shouldRestore = window.confirm(
             "Se encontró una sesión sin guardar. ¿Deseas restaurarla?"
           );
@@ -140,9 +142,13 @@ export default function WorkoutDay() {
             setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
             setIsSessionActive(draft.isSessionActive);
             setSessionId(draft.sessionId);
+            setDraftRestored(true); // Marcar que el draft fue restaurado
           } else {
             localStorage.removeItem(DRAFT_STORAGE_KEY);
           }
+        } else if (!isRecent) {
+          // Draft expirado, limpiar
+          localStorage.removeItem(DRAFT_STORAGE_KEY);
         }
       } catch (error) {
         console.error("Error al restaurar draft:", error);
@@ -152,35 +158,19 @@ export default function WorkoutDay() {
   }, [dayId]);
 
   // FASE 2: Wake Lock API - Mantener pantalla encendida durante sesión activa
+  // Usar ref para evitar loop infinito (no incluir wakeLock en dependencias)
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+
   useEffect(() => {
+    let cleanupVisibility: (() => void) | undefined;
+
     const requestWakeLock = async () => {
       try {
         if ('wakeLock' in navigator) {
           const lock = await (navigator as any).wakeLock.request('screen');
+          wakeLockRef.current = lock;
           setWakeLock(lock);
           console.log('Wake Lock activado');
-
-          // Listener para visibilitychange
-          const handleVisibilityChange = async () => {
-            if (document.hidden) {
-              return; // Documento oculto, no hacer nada
-            }
-            // Documento visible nuevamente, solicitar Wake Lock
-            try {
-              if ('wakeLock' in navigator) {
-                const newLock = await (navigator as any).wakeLock.request('screen');
-                setWakeLock(newLock);
-              }
-            } catch (error) {
-              console.error('Error al reactivar Wake Lock:', error);
-            }
-          };
-
-          document.addEventListener('visibilitychange', handleVisibilityChange);
-
-          return () => {
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
-          };
         }
       } catch (error) {
         console.warn('Wake Lock no disponible o rechazado:', error);
@@ -188,9 +178,10 @@ export default function WorkoutDay() {
     };
 
     const releaseWakeLock = async () => {
-      if (wakeLock) {
+      if (wakeLockRef.current) {
         try {
-          await wakeLock.release();
+          await wakeLockRef.current.release();
+          wakeLockRef.current = null;
           setWakeLock(null);
           console.log('Wake Lock liberado');
         } catch (error) {
@@ -199,16 +190,26 @@ export default function WorkoutDay() {
       }
     };
 
+    // Re-adquirir Wake Lock cuando la pestaña vuelve a ser visible
+    const handleVisibilityChange = async () => {
+      if (!document.hidden && isSessionActive) {
+        await requestWakeLock();
+      }
+    };
+
     if (isSessionActive) {
       requestWakeLock();
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      cleanupVisibility = () => document.removeEventListener('visibilitychange', handleVisibilityChange);
     } else {
       releaseWakeLock();
     }
 
     return () => {
       releaseWakeLock();
+      cleanupVisibility?.();
     };
-  }, [isSessionActive, wakeLock]);
+  }, [isSessionActive]); // Solo depende de isSessionActive, NO de wakeLock
 
   // Monitor online/offline status
   useEffect(() => {
@@ -242,9 +243,9 @@ export default function WorkoutDay() {
     }
   }, [isOnline]);
 
-  // Initialize exercise states when exercises load
+  // Initialize exercise states when exercises load (SOLO si no se restauró un draft)
   useEffect(() => {
-    if (exercises) {
+    if (exercises && !draftRestored) {
       const initialStates: Record<number, ExerciseState> = {};
       exercises.forEach((exercise, index) => {
         // Pre-fill with last used weight if available
@@ -265,7 +266,7 @@ export default function WorkoutDay() {
       });
       setExerciseStates(initialStates);
     }
-  }, [exercises, lastWeights]);
+  }, [exercises, lastWeights, draftRestored]);
 
   const saveToOfflineStorage = useCallback((data: OfflineSession) => {
     localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify(data));
@@ -588,6 +589,7 @@ export default function WorkoutDay() {
     setIsSessionActive(false);
     setSessionId(null);
     setShowSupplementModal(false);
+    setDraftRestored(false); // Resetear flag para futuras sesiones
     // FASE 1: Limpiar draft al completar checkout
     localStorage.removeItem(DRAFT_STORAGE_KEY);
   };
@@ -778,34 +780,38 @@ export default function WorkoutDay() {
                       </div>
                       <div className="flex items-center justify-between mb-2">
                         <CardTitle className="text-lg">{exercise.name}</CardTitle>
-                        {/* FASE 3: Media Reference Buttons */}
+                        {/* FASE 3: Media Reference Buttons - Siempre visibles */}
                         <div className="flex items-center gap-1">
-                          {exercise.imageUrl && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => {
-                                setSelectedMedia({ type: 'image', url: exercise.imageUrl! });
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => {
+                              if (exercise.imageUrl) {
+                                setSelectedMedia({ type: 'image', url: exercise.imageUrl });
                                 setMediaDialogOpen(true);
-                              }}
-                            >
-                              <Image className="w-4 h-4 text-blue-500" />
-                            </Button>
-                          )}
-                          {exercise.videoUrl && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => {
-                                setSelectedMedia({ type: 'video', url: exercise.videoUrl! });
+                              } else {
+                                toast.info(`No hay imagen de referencia para ${exercise.name}`, { duration: 2000 });
+                              }
+                            }}
+                          >
+                            <Image className={`w-4 h-4 ${exercise.imageUrl ? 'text-blue-500' : 'text-slate-500 opacity-50'}`} />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={() => {
+                              if (exercise.videoUrl) {
+                                setSelectedMedia({ type: 'video', url: exercise.videoUrl });
                                 setMediaDialogOpen(true);
-                              }}
-                            >
-                              <PlayCircle className="w-4 h-4 text-red-500" />
-                            </Button>
-                          )}
+                              } else {
+                                toast.info(`No hay video de referencia para ${exercise.name}`, { duration: 2000 });
+                              }
+                            }}
+                          >
+                            <PlayCircle className={`w-4 h-4 ${exercise.videoUrl ? 'text-red-500' : 'text-slate-500 opacity-50'}`} />
+                          </Button>
                         </div>
                       </div>
                       {exercise.notes && (
