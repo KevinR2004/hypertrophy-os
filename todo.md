@@ -453,4 +453,19 @@
   - Fix: Botones siempre visibles (opacidad reducida si no hay URL)
   - Fix: Toast informativo cuando no hay media disponible
   - Fix: Seed de 31 ejercicios con URLs de YouTube embed
-- [ ] Bug 5: Git push a GitHub con arreglos definitivos
+- [x] Bug 5: Git push a GitHub con arreglos definitivos
+  - Repositorio: https://github.com/KevinR2004/hypertrophy-os
+  - Push exitoso con todos los commits incluyendo fixes de Bugs 1-4
+
+
+## 🔄 ACTUALIZACIÓN DE RUTINA: Estética Iron Man y Fuerza Olímpica (6 días)
+- [x] Reemplazar rutina actual (5 días PPL-Upper-Lower) con nueva rutina de 6 días
+- [x] Día 1: Fuerza Olímpica Superior (Empuje) - Planche + Press + Laterales + Tríceps
+- [x] Día 2: Fuerza Olímpica Tracción (Jalón) - Front Lever + Dominadas + Remo + Bíceps
+- [x] Día 3: Fuerza Inferior (Cuádriceps) - Sentadilla + Prensa + Hollow Body Hold
+- [x] Día 4: Volumen Superior (V-Taper) + Técnica - Micro-Dosis + Press Militar + Remo
+- [x] Día 5: Fuerza Inferior (Femorales) - Peso Muerto + Zancadas + Hip Thrust
+- [x] Día 6: Brazos, Tendones y Flexibilidad Olímpica - Protocolo Tendones + Movilidad
+- [x] Actualizar seed de media URLs para ejercicios nuevos (42/42 con video)
+- [x] Actualizar protocolo de suplementos (Vitamina C nueva, Citrulina 3 scoops, Cafeína 1 cap, Restore 2 caps)
+- [ ] Push a GitHub con nueva rutina

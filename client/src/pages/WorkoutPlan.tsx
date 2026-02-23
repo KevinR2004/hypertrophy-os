@@ -7,11 +7,12 @@ import { useState } from "react";
 
 // Paleta de colores neón para cada día
 const dayColors = [
-  { bg: "from-lime-900/30 to-lime-800/30", border: "border-lime-500", text: "text-lime-400", badge: "from-lime-500 to-lime-600", glow: "shadow-[0_0_20px_rgba(132,204,22,0.3)]" }, // Día 1: #00ff88
-  { bg: "from-pink-900/30 to-pink-800/30", border: "border-pink-500", text: "text-pink-400", badge: "from-pink-500 to-pink-600", glow: "shadow-[0_0_20px_rgba(255,0,110,0.3)]" }, // Día 2: #ff006e
-  { bg: "from-cyan-900/30 to-cyan-800/30", border: "border-cyan-500", text: "text-cyan-400", badge: "from-cyan-500 to-cyan-600", glow: "shadow-[0_0_20px_rgba(0,217,255,0.3)]" }, // Día 3: #00d9ff
-  { bg: "from-purple-900/30 to-purple-800/30", border: "border-purple-500", text: "text-purple-400", badge: "from-purple-500 to-purple-600", glow: "shadow-[0_0_20px_rgba(179,0,255,0.3)]" }, // Día 4: #b300ff
-  { bg: "from-yellow-900/30 to-yellow-800/30", border: "border-yellow-500", text: "text-yellow-400", badge: "from-yellow-500 to-yellow-600", glow: "shadow-[0_0_20px_rgba(255,255,0,0.3)]" }, // Día 5: #ffff00
+  { bg: "from-lime-900/30 to-lime-800/30", border: "border-lime-500", text: "text-lime-400", badge: "from-lime-500 to-lime-600", glow: "shadow-[0_0_20px_rgba(132,204,22,0.3)]" }, // Día 1: Empuje
+  { bg: "from-pink-900/30 to-pink-800/30", border: "border-pink-500", text: "text-pink-400", badge: "from-pink-500 to-pink-600", glow: "shadow-[0_0_20px_rgba(255,0,110,0.3)]" }, // Día 2: Jalón
+  { bg: "from-cyan-900/30 to-cyan-800/30", border: "border-cyan-500", text: "text-cyan-400", badge: "from-cyan-500 to-cyan-600", glow: "shadow-[0_0_20px_rgba(0,217,255,0.3)]" }, // Día 3: Cuádriceps
+  { bg: "from-purple-900/30 to-purple-800/30", border: "border-purple-500", text: "text-purple-400", badge: "from-purple-500 to-purple-600", glow: "shadow-[0_0_20px_rgba(179,0,255,0.3)]" }, // Día 4: V-Taper
+  { bg: "from-yellow-900/30 to-yellow-800/30", border: "border-yellow-500", text: "text-yellow-400", badge: "from-yellow-500 to-yellow-600", glow: "shadow-[0_0_20px_rgba(255,255,0,0.3)]" }, // Día 5: Femorales
+  { bg: "from-orange-900/30 to-orange-800/30", border: "border-orange-500", text: "text-orange-400", badge: "from-orange-500 to-orange-600", glow: "shadow-[0_0_20px_rgba(255,136,0,0.3)]" }, // Día 6: Brazos/Flex
 ];
 
 export default function WorkoutPlan() {
@@ -43,7 +44,7 @@ export default function WorkoutPlan() {
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-lime-400 via-cyan-400 to-pink-400 bg-clip-text text-transparent font-space-grotesk">
                   Mi Rutina Personalizada
                 </h1>
-                <p className="text-sm text-slate-400">Plan de Hipertrofia 5 Días</p>
+                <p className="text-sm text-slate-400">Estética Iron Man y Fuerza Olímpica - 6 Días</p>
               </div>
             </div>
             <div className="flex gap-2">
@@ -167,7 +168,7 @@ export default function WorkoutPlan() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-slate-300">
-                Maximizar la hipertrofia en piernas, pectoral, brazos y espalda con énfasis en la estética V-Taper.
+                Estética Iron Man (V-Taper) + Fuerza Olímpica (Planche, Front Lever) con Protocolo de Tendones y Frecuencia Ondulante.
               </p>
             </CardContent>
           </Card>
@@ -181,7 +182,7 @@ export default function WorkoutPlan() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-slate-300">
-                5 días por semana (Push-Pull-Legs-Upper-Lower) con 2 días de descanso.
+                6 días por semana (Empuje-Jalón-Cuádriceps-VTaper-Femorales-Brazos) con Domingo de descanso.
               </p>
             </CardContent>
           </Card>
