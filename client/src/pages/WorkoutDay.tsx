@@ -108,9 +108,48 @@ export default function WorkoutDay() {
   const [mediaDialogOpen, setMediaDialogOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'image' | 'video'; url: string } | null>(null);
   const [draftRestored, setDraftRestored] = useState(false); // Flag para evitar sobreescribir draft
+  const [sessionElapsed, setSessionElapsed] = useState(0); // Segundos transcurridos en la sesión
+
+  const SESSION_START_KEY = "workout_session_start";
 
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
+  const trpcUtils = trpc.useUtils();
+
+  // CRONÓMETRO DE SESIÓN: Timer basado en Date.now() para sobrevivir recargas
+  useEffect(() => {
+    if (!isSessionActive) {
+      setSessionElapsed(0);
+      return;
+    }
+
+    // Obtener o establecer el inicio de la sesión
+    let startTime = parseInt(localStorage.getItem(SESSION_START_KEY) || "0", 10);
+    if (!startTime) {
+      startTime = Date.now();
+      localStorage.setItem(SESSION_START_KEY, String(startTime));
+    }
+
+    // Calcular elapsed inmediatamente
+    setSessionElapsed(Math.floor((Date.now() - startTime) / 1000));
+
+    const interval = setInterval(() => {
+      setSessionElapsed(Math.floor((Date.now() - startTime) / 1000));
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isSessionActive]);
+
+  // Formatear tiempo HH:MM:SS
+  const formatSessionTime = (totalSeconds: number): string => {
+    const hrs = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = totalSeconds % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   // FASE 1: Draft Saving - Guardar estado de ejercicios en localStorage
   useEffect(() => {
@@ -126,28 +165,71 @@ export default function WorkoutDay() {
     }
   }, [exerciseStates, isSessionActive, sessionId, dayId]);
 
-  // FASE 1: Restaurar draft al montar el componente
+  // RESTAURAR SESIÓN: Cargar datos desde BD + localStorage al montar
   useEffect(() => {
     const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
     if (savedDraft) {
       try {
         const draft = JSON.parse(savedDraft);
-        // Verificar que el draft sea del mismo día y que no haya expirado (max 24h)
         const isRecent = (Date.now() - draft.timestamp) < 24 * 60 * 60 * 1000;
         if (draft.dayId === dayId && draft.isSessionActive && isRecent) {
-          const shouldRestore = window.confirm(
-            "Se encontró una sesión sin guardar. ¿Deseas restaurarla?"
-          );
-          if (shouldRestore) {
-            setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
-            setIsSessionActive(draft.isSessionActive);
-            setSessionId(draft.sessionId);
-            setDraftRestored(true); // Marcar que el draft fue restaurado
+          // Restaurar sesión automáticamente (sin prompt) - los datos están en BD
+          setIsSessionActive(draft.isSessionActive);
+          setSessionId(draft.sessionId);
+          setDraftRestored(true);
+
+          // Cargar logs guardados desde la BD para restaurar campos
+          if (draft.sessionId) {
+            trpcUtils.progress.getSessionLogs.fetch({ sessionId: draft.sessionId }).then((savedLogs) => {
+              if (savedLogs && savedLogs.length > 0 && exercises) {
+                setExerciseStates((prev) => {
+                  const updated = { ...prev };
+                  // Primero restaurar el draft local (tiene datos no guardados)
+                  const draftStates = draft.exerciseStates as Record<number, ExerciseState>;
+                  for (const [exId, exState] of Object.entries(draftStates)) {
+                    if (updated[Number(exId)]) {
+                      updated[Number(exId)] = exState;
+                    }
+                  }
+                  // Luego sobreescribir con datos de BD (fuente de verdad para sets guardados)
+                  for (const log of savedLogs) {
+                    const exId = log.exerciseId;
+                    if (updated[exId]) {
+                      const setIdx = log.setNumber - 1;
+                      if (updated[exId].logs[setIdx]) {
+                        updated[exId].logs[setIdx] = {
+                          ...updated[exId].logs[setIdx],
+                          reps: log.reps,
+                          weight: typeof log.weight === 'string' ? parseFloat(log.weight) : log.weight,
+                          duration: log.duration || 0,
+                          saved: true,
+                        };
+                      }
+                    }
+                    // Marcar ejercicio como completado si todos los sets están guardados
+                    if (updated[exId]) {
+                      const allSaved = updated[exId].logs.every(l => l.saved);
+                      if (allSaved) {
+                        updated[exId].completed = true;
+                        updated[exId].expanded = false;
+                      }
+                    }
+                  }
+                  return updated;
+                });
+              } else {
+                // Sin logs en BD, restaurar solo del draft local
+                setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
+              }
+            }).catch(() => {
+              // Si falla la carga de BD, usar draft local como fallback
+              setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
+            });
           } else {
-            localStorage.removeItem(DRAFT_STORAGE_KEY);
+            // Sin sessionId, usar draft local
+            setExerciseStates(draft.exerciseStates as Record<number, ExerciseState>);
           }
         } else if (!isRecent) {
-          // Draft expirado, limpiar
           localStorage.removeItem(DRAFT_STORAGE_KEY);
         }
       } catch (error) {
@@ -155,7 +237,7 @@ export default function WorkoutDay() {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       }
     }
-  }, [dayId]);
+  }, [dayId, exercises]);
 
   // FASE 2: Wake Lock API - Mantener pantalla encendida durante sesión activa
   // Usar ref para evitar loop infinito (no incluir wakeLock en dependencias)
@@ -590,8 +672,10 @@ export default function WorkoutDay() {
     setSessionId(null);
     setShowSupplementModal(false);
     setDraftRestored(false); // Resetear flag para futuras sesiones
-    // FASE 1: Limpiar draft al completar checkout
+    // Limpiar draft y cronómetro al completar checkout
     localStorage.removeItem(DRAFT_STORAGE_KEY);
+    localStorage.removeItem(SESSION_START_KEY);
+    setSessionElapsed(0);
   };
 
   const useLastWeight = (exerciseId: number) => {
@@ -652,12 +736,20 @@ export default function WorkoutDay() {
               </div>
             </div>
             <div className="flex gap-2 items-center">
-              {/* Online/Offline indicator */}
-              <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
-                isOnline ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"
-              }`}>
-                {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-                {isOnline ? "Online" : "Offline"}
+              {/* Online/Offline indicator + Session Timer */}
+              <div className="flex items-center gap-2">
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-xs ${
+                  isOnline ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400" : "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400"
+                }`}>
+                  {isOnline ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
+                  {isOnline ? "Online" : "Offline"}
+                </div>
+                {isSessionActive && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 font-mono font-bold">
+                    <Timer className="w-3 h-3" />
+                    {formatSessionTime(sessionElapsed)}
+                  </div>
+                )}
               </div>
               
               {hasPendingSync && (

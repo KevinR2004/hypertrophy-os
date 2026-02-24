@@ -468,4 +468,22 @@
 - [x] Día 6: Brazos, Tendones y Flexibilidad Olímpica - Protocolo Tendones + Movilidad
 - [x] Actualizar seed de media URLs para ejercicios nuevos (42/42 con video)
 - [x] Actualizar protocolo de suplementos (Vitamina C nueva, Citrulina 3 scoops, Cafeína 1 cap, Restore 2 caps)
-- [ ] Push a GitHub con nueva rutina
+- [x] Push a GitHub con nueva rutina (c6b3bc5)
+
+
+## 🐛 BUG: Datos guardados desaparecen al recargar/salir (Post Rutina v2)
+- [x] Bug: Series guardadas (reps, peso, tiempos isométricos) desaparecen al recargar página o salir
+- [x] Diagnosticar: verificar si handleSaveSet realmente persiste en BD o solo en estado local
+  - handleSaveSet sí guarda en BD, pero al recargar solo se restauraba del draft localStorage
+- [x] Fix: Asegurar que al recargar se restauren los datos guardados desde BD
+  - Ahora usa trpcUtils.progress.getSessionLogs.fetch() para cargar logs de BD al restaurar
+  - Restauración automática sin prompt (los datos están seguros en BD)
+- [x] Fix: Tiempos de ejercicios isométricos también deben persistir
+  - Campo duration se restaura correctamente desde BD
+
+## ✨ FEATURE: Cronómetro de duración de sesión en header
+- [x] Agregar cronómetro visible junto al indicador "Online" en el header de WorkoutDay
+- [x] Mostrar tiempo transcurrido desde inicio de sesión (HH:MM:SS)
+- [x] Persistir inicio de sesión en localStorage para sobrevivir recargas
+  - Usa Date.now() delta timer (mismo patrón que RestTimer)
+  - Se limpia al finalizar sesión
