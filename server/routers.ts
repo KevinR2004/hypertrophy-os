@@ -115,6 +115,27 @@ export const appRouter = router({
       return await getLastWeightsByUser(ctx.user.id);
     }),
 
+    saveExerciseNotes: protectedProcedure
+      .input(z.object({
+        sessionId: z.number(),
+        notes: z.array(z.object({
+          exerciseId: z.number(),
+          note: z.string(),
+        })),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { saveExerciseNotes } = await import("./db");
+        await saveExerciseNotes(ctx.user.id, input.sessionId, input.notes);
+        return { success: true };
+      }),
+
+    getLastSessionNotes: protectedProcedure
+      .input(z.object({ workoutDayId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        const { getLastSessionNotes } = await import("./db");
+        return await getLastSessionNotes(ctx.user.id, input.workoutDayId);
+      }),
+
     updateDuration: protectedProcedure
       .input(z.object({ sessionId: z.number(), durationMinutes: z.number() }))
       .mutation(async ({ input }) => {

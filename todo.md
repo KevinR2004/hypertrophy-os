@@ -487,3 +487,22 @@
 - [x] Persistir inicio de sesión en localStorage para sobrevivir recargas
   - Usa Date.now() delta timer (mismo patrón que RestTimer)
   - Se limpia al finalizar sesión
+
+
+## 🚀 NUEVAS MEJORAS (Mayo 2026)
+- [x] Feature 1: Confirmación doble para salir de sesión de entrenamiento (tocar retroceder 2 veces)
+  - Botón retroceder muestra "Toca otra vez para salir" durante 3s antes de navegar
+- [x] Feature 2: Notas personales persistentes + mostrar nota de última sesión arriba
+  - Tabla exercise_notes en BD para persistir notas por ejercicio por sesión
+  - Endpoint saveExerciseNotes guarda al finalizar sesión
+  - Endpoint getLastSessionNotes obtiene notas de la sesión anterior
+  - UI muestra nota anterior arriba del textarea actual
+- [x] Feature 3: Selector de rutina en Home (Rutina Completa vs Rutina 1 Hora)
+  - [x] Pantalla de selección con 2 tarjetas grandes (lime + cyan)
+  - [x] Transición animada entre selección y vista de rutina (opacity + scale)
+  - [x] Persistencia de elección en localStorage
+  - [x] Botón "← Cambiar de rutina" para volver
+  - [x] Reutilización de componentes existentes (Días + Acordeón)
+  - [x] CTA: "¿Empezar entrenamiento?"
+- [x] Seed de Rutina 1 Hora (7 días, 44 ejercicios)
+- [ ] Push a GitHub con todas las mejoras

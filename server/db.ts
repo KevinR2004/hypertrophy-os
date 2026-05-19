@@ -1,6 +1,6 @@
 import { eq, desc, and, gte, lte, lt, asc, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference, supplements, supplementLogs, InsertSupplement, InsertSupplementLog, nutritionPlans, nutritionMeals, nutritionItems } from "../drizzle/schema";
+import { InsertUser, users, workoutDays, exercises, workoutSessions, exerciseLogs, InsertWorkoutSession, InsertExerciseLog, meals, InsertMeal, Meal, progressLogs, InsertProgressLog, customWorkoutDays, customExercises, notificationPreferences, InsertNotificationPreference, supplements, supplementLogs, InsertSupplement, InsertSupplementLog, nutritionPlans, nutritionMeals, nutritionItems, exerciseNotes, InsertExerciseNote } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -1020,4 +1020,64 @@ export async function getAllUserNutritionPlans(userId: number) {
     .from(nutritionPlans)
     .where(eq(nutritionPlans.userId, userId))
     .orderBy(desc(nutritionPlans.createdAt));
+}
+
+// ==================== EXERCISE NOTES ====================
+
+export async function saveExerciseNotes(
+  userId: number,
+  sessionId: number,
+  notes: { exerciseId: number; note: string }[]
+) {
+  const db = await getDb();
+  if (!db) return;
+
+  for (const { exerciseId, note } of notes) {
+    if (!note.trim()) continue;
+    // Upsert: delete existing note for this session+exercise, then insert
+    await db.delete(exerciseNotes).where(
+      and(
+        eq(exerciseNotes.sessionId, sessionId),
+        eq(exerciseNotes.exerciseId, exerciseId)
+      )
+    );
+    await db.insert(exerciseNotes).values({
+      userId,
+      sessionId,
+      exerciseId,
+      note: note.trim(),
+    });
+  }
+}
+
+export async function getLastSessionNotes(userId: number, workoutDayId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Find the most recent session for this workout day
+  const lastSession = await db
+    .select()
+    .from(workoutSessions)
+    .where(
+      and(
+        eq(workoutSessions.userId, userId),
+        eq(workoutSessions.workoutDayId, workoutDayId)
+      )
+    )
+    .orderBy(desc(workoutSessions.sessionDate))
+    .limit(1);
+
+  if (!lastSession.length) return [];
+
+  // Get notes from that session
+  const notes = await db
+    .select()
+    .from(exerciseNotes)
+    .where(eq(exerciseNotes.sessionId, lastSession[0].id));
+
+  return notes.map((n) => ({
+    exerciseId: n.exerciseId,
+    note: n.note,
+    sessionDate: lastSession[0].sessionDate,
+  }));
 }

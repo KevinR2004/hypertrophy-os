@@ -52,11 +52,14 @@ interface WakeLockSentinel {
 
 const OFFLINE_STORAGE_KEY = "hypertrophy_offline_session";
 const DRAFT_STORAGE_KEY = "workout_ui_draft";
+const BACK_PRESS_TIMEOUT = 3000; // 3 seconds to press back again
 
 export default function WorkoutDay() {
   const [, params] = useRoute("/workout/:dayId");
   const dayId = params?.dayId ? parseInt(params.dayId) : 0;
   const { user, isAuthenticated } = useAuth();
+  const [backPressedOnce, setBackPressedOnce] = useState(false);
+  const backPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cargar días estándar y personalizados
   const { data: workoutDays } = trpc.workout.getDays.useQuery();
@@ -114,7 +117,14 @@ export default function WorkoutDay() {
 
   const createSessionMutation = trpc.progress.createSession.useMutation();
   const logExerciseMutation = trpc.progress.logExercise.useMutation();
+  const saveNotesMutation = trpc.progress.saveExerciseNotes.useMutation();
   const trpcUtils = trpc.useUtils();
+
+  // Cargar notas de la última sesión para este día
+  const { data: lastSessionNotes } = trpc.progress.getLastSessionNotes.useQuery(
+    { workoutDayId: dayId },
+    { enabled: isAuthenticated && dayId > 0 }
+  );
 
   // CRONÓMETRO DE SESIÓN: Timer basado en Date.now() para sobrevivir recargas
   useEffect(() => {
@@ -663,6 +673,22 @@ export default function WorkoutDay() {
       toast.success("¡Excelente! Completaste todos los ejercicios. ¡Buen trabajo!");
     }
 
+    // Guardar notas en BD antes de mostrar supplement modal
+    if (sessionId) {
+      const notesToSave = Object.entries(exerciseStates)
+        .filter(([_, state]) => state.note && state.note.trim())
+        .map(([exerciseId, state]) => ({
+          exerciseId: Number(exerciseId),
+          note: state.note,
+        }));
+      if (notesToSave.length > 0) {
+        saveNotesMutation.mutate({ sessionId, notes: notesToSave });
+      }
+    }
+
+    // Limpiar notas de localStorage al finalizar (ya están en BD)
+    localStorage.removeItem("exercise_notes");
+
     // Show supplement checkout modal
     setShowSupplementModal(true);
   };
@@ -716,11 +742,31 @@ export default function WorkoutDay() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-4">
-              <Link href="/">
-                <Button variant="ghost" size="icon" className="hover:bg-slate-100 dark:hover:bg-slate-700">
-                  <ArrowLeft className="w-5 h-5" />
-                </Button>
-              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hover:bg-slate-100 dark:hover:bg-slate-700"
+                onClick={() => {
+                  if (!isSessionActive) {
+                    window.location.href = "/";
+                    return;
+                  }
+                  if (backPressedOnce) {
+                    // Second press - navigate away
+                    if (backPressTimerRef.current) clearTimeout(backPressTimerRef.current);
+                    window.location.href = "/";
+                  } else {
+                    // First press - show warning
+                    setBackPressedOnce(true);
+                    toast.warning("Sesión activa. Toca de nuevo para salir.", { duration: 3000 });
+                    backPressTimerRef.current = setTimeout(() => {
+                      setBackPressedOnce(false);
+                    }, BACK_PRESS_TIMEOUT);
+                  }
+                }}
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
               <div>
                 <div className="flex items-center gap-3 mb-1">
                   <div className="bg-gradient-to-br from-blue-600 to-purple-600 text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold shadow-lg">
@@ -1050,6 +1096,18 @@ export default function WorkoutDay() {
 
                       {/* Notes section */}
                       <div className="mt-4">
+                        {/* Nota de última sesión */}
+                        {lastSessionNotes?.find((n) => n.exerciseId === exercise.id) && (
+                          <div className="mb-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
+                            <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1">
+                              <StickyNote className="w-3 h-3" />
+                              Nota última sesión:
+                            </p>
+                            <p className="text-sm text-amber-800 dark:text-amber-300 italic">
+                              {lastSessionNotes.find((n) => n.exerciseId === exercise.id)?.note}
+                            </p>
+                          </div>
+                        )}
                         <Label className="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-1 mb-2">
                           <StickyNote className="w-4 h-4" />
                           Notas personales

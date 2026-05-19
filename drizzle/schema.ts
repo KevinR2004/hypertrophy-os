@@ -125,6 +125,21 @@ export type CustomWorkoutDay = typeof customWorkoutDays.$inferSelect;
 export type CustomExercise = typeof customExercises.$inferSelect;
 export type InsertCustomWorkoutDay = typeof customWorkoutDays.$inferInsert;
 export type InsertCustomExercise = typeof customExercises.$inferInsert;
+/**
+ * Exercise Notes - Persists personal notes per exercise per session
+ */
+export const exerciseNotes = mysqlTable("exercise_notes", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("user_id").notNull(),
+  sessionId: int("session_id").notNull(),
+  exerciseId: int("exercise_id").notNull(),
+  note: text("note").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type ExerciseNote = typeof exerciseNotes.$inferSelect;
+export type InsertExerciseNote = typeof exerciseNotes.$inferInsert;
+
 export type WorkoutSession = typeof workoutSessions.$inferSelect;
 export type ExerciseLog = typeof exerciseLogs.$inferSelect;
 
